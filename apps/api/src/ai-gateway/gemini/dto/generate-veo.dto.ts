@@ -8,6 +8,8 @@ export class GenerateVeoDto {
 
   @ApiPropertyOptional({
     description: 'Base64-encoded reference image, or null',
+    type: String,
+    nullable: true,
   })
   @IsString()
   @IsOptional()

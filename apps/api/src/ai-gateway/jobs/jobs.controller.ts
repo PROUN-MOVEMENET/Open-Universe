@@ -1,5 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AiJobDto } from './dto/ai-job-response.dto';
 import { JobsService } from './jobs.service';
 import { AiJob } from './ai-job.entity';
 
@@ -10,6 +11,7 @@ export class JobsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Poll an async AI job (e.g. Veo) by id' })
+  @ApiOkResponse({ type: AiJobDto })
   findOne(@Param('id') id: string): Promise<AiJob> {
     return this.jobsService.findOne(id);
   }

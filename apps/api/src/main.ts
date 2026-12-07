@@ -1,9 +1,10 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
+import { createOpenApiDocument } from './swagger';
 
 // apps/web's origins allowed to call this API from a browser. Bearer-token
 // auth (see DECISIONS.md), not cookies, so no credentials flag needed.
@@ -31,16 +32,7 @@ async function bootstrap() {
     origin: corsOrigins.length ? corsOrigins : DEFAULT_CORS_ORIGINS,
   });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Open Universe API')
-    .setDescription('Raw OpenAPI spec: /api-json')
-    .setVersion('0.1.0')
-    // Registers the `bearer` scheme that @ApiBearerAuth() routes reference -
-    // without it Swagger UI shows no Authorize button.
-    .addBearerAuth()
-    .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api', app, swaggerDocument);
+  SwaggerModule.setup('api', app, createOpenApiDocument(app));
 
   await app.listen(process.env.PORT ?? 4175, '0.0.0.0');
 }

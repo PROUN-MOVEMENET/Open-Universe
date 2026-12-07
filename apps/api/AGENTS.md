@@ -10,7 +10,9 @@
 `Dockerfile` на `oven/bun:1`; автоопределение Nixpacks на Railway ориентировано на Node и
 неправильно распознаёт Bun — не полагаться на него). Медиа — в **Cloudflare R2** через
 `@aws-sdk/client-s3` (локально — S3Mock через `R2_ENDPOINT`). BullMQ (+ `ioredis`) — асинхронные
-AI-джобы. Swagger — `@nestjs/swagger`, UI на `/api`.
+AI-джобы. Swagger — `@nestjs/swagger`, UI на `/api`, сырой спек — `/api-json`; CLI-плагин
+`@nestjs/swagger` (`nest-cli.json`, только файлы `*.dto.ts`) выводит схемы DTO из TS-типов.
+Документ собирает `src/swagger.ts` — общий для `main.ts` и `openapi:emit`.
 
 - `bcryptjs`, не `bcrypt`: `bcrypt` — нативный node-gyp аддон, на Bun не работает. То же
   касается любых нативных зависимостей — проверять совместимость с Bun.
@@ -63,10 +65,17 @@ AI-джобы. Swagger — `@nestjs/swagger`, UI на `/api`.
 2. **DTO** — `src/<module>/dto/create-<name>.dto.ts` / `update-<name>.dto.ts`: валидация
    `class-validator`, описание для Swagger — `@ApiProperty` / `@ApiPropertyOptional` на каждом
    поле. Глобальный `ValidationPipe({ whitelist: true, transform: true })` отбрасывает поля без
-   декораторов.
+   декораторов. **Ответ** — отдельный класс `dto/<name>-response.dto.ts` (`<Name>Dto`), не
+   сущность: у сущностей есть связи (`owner` → `User` с `passwordHash`), которым не место в
+   контракте. Поля ответа плагин выводит сам; явный `@ApiProperty` нужен для enum'ов из
+   `@hayverse/shared` (`{ enum: LIST, enumName: '<Имя>' }`) и свободных объектов
+   (`{ type: 'object', additionalProperties: true }`, иначе в клиенте будет `Record<string, never>`).
 3. **Сервис** — `<module>.service.ts`, `@Injectable()`, репозиторий через
    `@InjectRepository(Entity)`. Вся логика — здесь, контроллер тонкий.
-4. **Контроллер** — `<module>.controller.ts`: `@ApiTags`, `@ApiOperation` на каждом роуте;
+4. **Контроллер** — `<module>.controller.ts`: `@ApiTags`, `@ApiOperation` и ответ на каждом
+   роуте — `@ApiOkResponse({ type: <Name>Dto })` / `@ApiCreatedResponse` / `@ApiAcceptedResponse`
+   / `@ApiNoContentResponse` (массив — `type: [<Name>Dto]`, union — `oneOf` + `@ApiExtraModels`,
+   образец — `imagen` в `gemini.controller.ts`);
    защищённый роут — `@UseGuards(JwtAuthGuard)` + `@ApiBearerAuth()`, пользователь —
    `@CurrentUser()` (пример — `media.controller.ts`; модулю нужен `AuthModule` в `imports`).
 5. **Модуль** — `<module>.module.ts` с `TypeOrmModule.forFeature([Entity])`; экспортировать
@@ -80,9 +89,12 @@ AI-джобы. Swagger — `@nestjs/swagger`, UI на `/api`.
    совместимой — правила в [README.md](README.md#миграции).
 8. **Тесты** — e2e в `test/<module>.e2e-spec.ts` (по образцу `scenes.e2e-spec.ts`), unit —
    `*.spec.ts` рядом с кодом.
-9. **Клиент** — в том же PR обновить `packages/api-client`: метод в `src/client.ts`, типы в
-   `src/types.ts`, экспорт в `src/index.ts`, тест в `src/client.test.ts`. Фронтенд вызывает
-   эндпоинт только через него.
+9. **Клиент** — в том же PR обновить `packages/api-client`. Типы руками не пишутся:
+   `bun run openapi:emit` (из `apps/api/`, без БД — пишет `packages/api-client/openapi.json`) →
+   `npm run generate -w packages/api-client` (из корня — `src/generated/schema.ts`) → в
+   `src/types.ts` алиас на `components["schemas"]["<Name>Dto"]` под публичным именем, метод в
+   `src/client.ts`, экспорт в `src/index.ts`, тест в `src/client.test.ts`. CI падает, если
+   снапшот или сгенерированный файл устарели. Фронтенд вызывает эндпоинт только через клиент.
 10. **Доки** — `docs/backend-todo.md`, если закрывает задачу; `docs/DECISIONS.md`, если
     принято архитектурное решение.
 
