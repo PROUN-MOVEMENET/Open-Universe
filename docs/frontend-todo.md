@@ -42,6 +42,22 @@ headless-хуках и чистых функциях, компоненты — �
   `styles/shared.module.css` (обычное состояние, `:focus`, `:disabled`, `.isInvalid`) не включают
   `type="password"`, а `TextField` с `type="password"` его отдаёт.
 
+## Линт
+
+- **13 предупреждений `react-refresh/only-export-components`** (`npm run lint`, видны и в CI) —
+  файл с компонентом экспортирует ещё что-то, и Fast Refresh при правке перезагружает модуль
+  целиком вместо горячей замены. Три причины, три исправления:
+    - `app/layout.tsx` — `metadata` и `viewport`: обязательные экспорты Next.js, переносить
+      нельзя. Добавить их в `allowExportNames` правила в `eslint.config.js`.
+    - `store/contexts/*Context.tsx` (Auth, Graph, Modal, Narrative, Player, PresetLibrary,
+      Toast, User) — хук `use<Имя>Context` рядом с провайдером; в `NarrativeContext.tsx` ещё
+      `DEFAULT_NARRATIVE_SETTINGS`. Вынести хуки в `store/hooks/use<Имя>Context.ts` (контекст
+      экспортировать из провайдера или отдельного файла), константу — к схеме в
+      `schemas/narrative/`, и обновить импорты.
+    - `ui/components/PhotoPreview/PhotoPreview.tsx` (`newPhotoEntry`) и
+      `ui/components/Select/Select.tsx` (`normalizeOption`) — хелперы рядом с компонентом.
+      Перенести в соседний `.ts`-файл (или в `core/`, если хелпер доменный).
+
 ## Параметры генеративных нод
 
 - **Ребро вниз по графу всегда получает первую сгенерированную картинку, даже если слайдер истории
