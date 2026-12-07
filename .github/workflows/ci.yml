@@ -24,6 +24,15 @@ jobs:
             - run: npm ci
             - run: npx prettier --check .
             - run: npm run lint
+            # src/generated/schema.ts must match the committed openapi.json
+            # snapshot (the api job checks that the snapshot matches apps/api).
+            - name: Generated api-client types are up to date
+              run: |
+                  npm run generate -w packages/api-client
+                  git diff --exit-code -- packages/api-client/src/generated || {
+                    echo "::error::packages/api-client/src/generated is stale - run 'npm run generate -w packages/api-client' and commit"
+                    exit 1
+                  }
             - run: npm run typecheck --workspaces --if-present
             - run: npm test -w packages/api-client
             - run: npm run build
@@ -44,4 +53,14 @@ jobs:
             - run: bun run typecheck
             - run: bunx eslint "{src,apps,libs,test}/**/*.ts"
             - run: bun run build
+            # packages/api-client/openapi.json is the contract the frontend's
+            # types are generated from - a DTO/route change without a
+            # re-emitted snapshot fails here.
+            - name: OpenAPI snapshot is up to date
+              run: |
+                  bun dist/openapi-emit.js
+                  git diff --exit-code -- ../../packages/api-client/openapi.json || {
+                    echo "::error::packages/api-client/openapi.json is stale - run 'bun run openapi:emit' in apps/api, then 'npm run generate -w packages/api-client', and commit"
+                    exit 1
+                  }
             - run: bun run test
