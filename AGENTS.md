@@ -54,8 +54,11 @@ UGC-платформа «Weavy × Git». Ноды — высокоуровнев
   растёт вместе со Swagger-поверхностью `apps/api`), не через hand-written `fetch`. Новый или
   изменённый эндпоинт → в том же PR обновить `packages/api-client` (метод в `client.ts`, типы в
   `types.ts`, экспорт в `index.ts`, тест в `client.test.ts`).
-- Closed-value домены (типы нод, портов, ролей и т.п.) живут в `@hayverse/shared` как
-  `as const`-массивы + производный union-тип, не TS `enum`.
+- Closed-value домены (типы нод, портов, ролей и т.п.) живут в `@hayverse/shared`
+  (`packages/shared/src/enums/<домен>.ts`, всё реэкспортируется из `src/index.ts`). По умолчанию —
+  `as const`-массив + производный union-тип: так список можно перебирать и отдавать в zod
+  (`z.enum`) / TypeORM (`enum:`). TS `enum` допустим там, где он читается лучше и значения не
+  перебираются и не идут в схему. Существующие `as const` в `enum` не переводить.
 - Бэкенд — источник истины для сцен, пресетов и медиа. Фронтенд не держит их копию в
   localStorage/IndexedDB как fallback.
 

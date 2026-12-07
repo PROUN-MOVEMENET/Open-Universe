@@ -24,7 +24,7 @@
 ```
 apps/web/              — фронтенд (Next.js), npm workspace
 apps/api/              — бэкенд (NestJS на Bun), отдельный Bun-проект вне npm workspaces
-packages/shared/       — @hayverse/shared: enum'ы, общие для web и api
+packages/shared/       — @hayverse/shared: enum'ы, общие для web и api (src/enums/<домен>.ts)
 packages/api-client/   — @hayverse/api-client: единственный способ web ходить в api
 docs/                  — концепция, решения, статус бэкенда, гид по фичам
 .github/               — CI, CODEOWNERS, шаблон PR
