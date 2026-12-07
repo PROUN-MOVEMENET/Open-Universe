@@ -6,9 +6,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { MEDIA_ASSET_KINDS, type MediaAssetKind } from '@hayverse/shared';
 import { User } from '../users/user.entity';
-
-const MEDIA_ASSET_KINDS = ['uploaded', 'generated'] as const;
 
 @Entity('media_assets')
 export class MediaAsset {
@@ -25,7 +24,7 @@ export class MediaAsset {
   owner: User | null;
 
   @Column({ type: 'enum', enum: MEDIA_ASSET_KINDS })
-  kind: (typeof MEDIA_ASSET_KINDS)[number];
+  kind: MediaAssetKind;
 
   // The MediaModule's own s3:<uuid> ref convention (Phase G) - slots into
   // mediaRef.ts's ref-prefix scheme on the frontend.

@@ -8,10 +8,9 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { Repository } from 'typeorm';
+import type { MediaAssetKind } from '@hayverse/shared';
 import { MediaAsset } from './media-asset.entity';
 import { R2_CLIENT } from './r2-client.provider';
-
-type MediaAssetKind = MediaAsset['kind'];
 
 @Injectable()
 export class MediaService {

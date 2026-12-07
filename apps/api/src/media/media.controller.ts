@@ -9,6 +9,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { MEDIA_ASSET_KINDS } from '@hayverse/shared';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
@@ -42,7 +43,7 @@ export class MediaController {
       type: 'object',
       properties: {
         file: { type: 'string', format: 'binary' },
-        kind: { type: 'string', enum: ['uploaded', 'generated'] },
+        kind: { type: 'string', enum: [...MEDIA_ASSET_KINDS] },
       },
     },
   })
