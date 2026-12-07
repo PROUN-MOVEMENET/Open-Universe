@@ -11,6 +11,5 @@
 - [ ] Документы обновлены (`docs/features.md`, `docs/backend-todo.md`, `docs/DECISIONS.md`, карта в `AGENTS.md`) — или не требуется
 - [ ] Миграция добавлена, обратно совместима, проверена локально (run → revert → run) — или схема БД не менялась
 - [ ] `packages/api-client` обновлён — или эндпоинты не менялись
-- [ ] После merge нужен `railway up` (изменён `apps/api`)
 - [ ] PO-черновик: фича под флагом в `config/features.ts`, раздел «Нужен разработчик» заполнен — или PR не от PO
 - [ ] Проверено локально (`npm run dev` + `bun run start:dev`; для `apps/api` — typecheck, eslint, тесты)

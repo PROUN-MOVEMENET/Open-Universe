@@ -137,8 +137,8 @@ export class GeminiController {
     summary: 'Generate an image from reference images (Nano Banana)',
   })
   // `dataUrl` (the first image) is kept alongside the full `dataUrls` list on
-  // purpose: apps/web auto-deploys on push to main while apps/api ships by a
-  // manual `railway up`, so both shapes have to be valid while only one side
+  // purpose: apps/web (Vercel) and apps/api (Railway) deploy independently
+  // on push to main, so both shapes have to be valid while only one side
   // has rolled out. The frontend client reads `dataUrls ?? [dataUrl]`.
   @ApiOkResponse({ type: NanoBananaResponseDto })
   async nanoBanana(@Body() dto: GenerateNanoBananaDto) {
