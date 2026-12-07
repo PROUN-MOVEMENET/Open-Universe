@@ -1,8 +1,9 @@
 import type {
     AiJob,
     AuthResponse,
-    AuthUser,
     CreateSceneInput,
+    GeminiModelsResponse,
+    GeminiTextResponse,
     GenerateImagenInput,
     GenerateImagenResult,
     GenerateLyriaInput,
@@ -10,14 +11,17 @@ import type {
     GenerateTextInput,
     GenerateVeoInput,
     GenerateVisionInput,
-    GeminiModelInfo,
+    JobAcceptedResponse,
     LoginInput,
+    LyriaResponse,
+    MeResponse,
     MediaAsset,
     MediaAssetKind,
+    NanoBananaResponse,
     PinterestAuthorizeResponse,
-    PinterestBoard,
+    PinterestBoardsResponse,
     PinterestConnectionStatus,
-    PinterestPin,
+    PinterestPinsResponse,
     Preset,
     Scene,
     SignupInput,
@@ -108,7 +112,7 @@ export class HayverseApiClient {
         login: (input: LoginInput): Promise<AuthResponse> =>
             this.request<AuthResponse>("POST", "/auth/login", { json: input }),
         logout: (): Promise<void> => this.request<void>("POST", "/auth/logout"),
-        me: (): Promise<{ user: AuthUser }> => this.request<{ user: AuthUser }>("GET", "/auth/me"),
+        me: (): Promise<MeResponse> => this.request<MeResponse>("GET", "/auth/me"),
     };
 
     readonly pinterest = {
@@ -117,10 +121,10 @@ export class HayverseApiClient {
         getAuthorizeUrl: (): Promise<PinterestAuthorizeResponse> =>
             this.request<PinterestAuthorizeResponse>("GET", "/pinterest/oauth/authorize"),
         disconnect: (): Promise<void> => this.request<void>("DELETE", "/pinterest/connection"),
-        listBoards: (): Promise<{ boards: PinterestBoard[] }> =>
-            this.request<{ boards: PinterestBoard[] }>("GET", "/pinterest/boards"),
-        listPins: (boardId: string): Promise<{ pins: PinterestPin[] }> =>
-            this.request<{ pins: PinterestPin[] }>(
+        listBoards: (): Promise<PinterestBoardsResponse> =>
+            this.request<PinterestBoardsResponse>("GET", "/pinterest/boards"),
+        listPins: (boardId: string): Promise<PinterestPinsResponse> =>
+            this.request<PinterestPinsResponse>(
                 "GET",
                 `/pinterest/boards/${encodeURIComponent(boardId)}/pins`,
             ),
@@ -170,29 +174,23 @@ export class HayverseApiClient {
     // ApiError and branches on status === 501 (not configured) vs. anything
     // else.
     readonly gemini = {
-        listModels: (): Promise<{ models: GeminiModelInfo[] }> =>
-            this.request<{ models: GeminiModelInfo[] }>("GET", "/ai/gemini/models"),
-        generateText: (input: GenerateTextInput): Promise<{ text: string | null }> =>
-            this.request<{ text: string | null }>("POST", "/ai/gemini/text", { json: input }),
-        generateVision: (input: GenerateVisionInput): Promise<{ text: string | null }> =>
-            this.request<{ text: string | null }>("POST", "/ai/gemini/vision", { json: input }),
+        listModels: (): Promise<GeminiModelsResponse> =>
+            this.request<GeminiModelsResponse>("GET", "/ai/gemini/models"),
+        generateText: (input: GenerateTextInput): Promise<GeminiTextResponse> =>
+            this.request<GeminiTextResponse>("POST", "/ai/gemini/text", { json: input }),
+        generateVision: (input: GenerateVisionInput): Promise<GeminiTextResponse> =>
+            this.request<GeminiTextResponse>("POST", "/ai/gemini/vision", { json: input }),
         generateImagen: (input: GenerateImagenInput): Promise<GenerateImagenResult> =>
             this.request<GenerateImagenResult>("POST", "/ai/gemini/imagen", { json: input }),
         // 202 - `request()` accepts any 2xx as ok, no special-casing needed.
-        generateVeo: (input: GenerateVeoInput): Promise<{ jobId: string }> =>
-            this.request<{ jobId: string }>("POST", "/ai/gemini/veo", { json: input }),
-        // `dataUrls` holds every image the model returned; `dataUrl` (the
-        // first one) stays for the deploy window where apps/api hasn't been
-        // `railway up`'d yet — see GeminiController.nanoBanana.
-        generateNanoBanana: (
-            input: GenerateNanoBananaInput,
-        ): Promise<{ dataUrl: string; dataUrls?: string[] }> =>
-            this.request<{ dataUrl: string; dataUrls?: string[] }>(
-                "POST",
-                "/ai/gemini/nano-banana",
-                { json: input },
-            ),
-        generateLyria: (input: GenerateLyriaInput): Promise<{ dataUrl: string }> =>
-            this.request<{ dataUrl: string }>("POST", "/ai/gemini/lyria", { json: input }),
+        generateVeo: (input: GenerateVeoInput): Promise<JobAcceptedResponse> =>
+            this.request<JobAcceptedResponse>("POST", "/ai/gemini/veo", { json: input }),
+        // `dataUrls` holds every image the model returned; `dataUrl` is the
+        // first one, kept for clients that predate `dataUrls` — see
+        // GeminiController.nanoBanana.
+        generateNanoBanana: (input: GenerateNanoBananaInput): Promise<NanoBananaResponse> =>
+            this.request<NanoBananaResponse>("POST", "/ai/gemini/nano-banana", { json: input }),
+        generateLyria: (input: GenerateLyriaInput): Promise<LyriaResponse> =>
+            this.request<LyriaResponse>("POST", "/ai/gemini/lyria", { json: input }),
     };
 }

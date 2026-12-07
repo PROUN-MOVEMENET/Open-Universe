@@ -13,7 +13,11 @@
     "scripts": {
         "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "build": "tsc -p tsconfig.build.json",
+        "generate": "openapi-typescript openapi.json -o src/generated/schema.ts",
         "test": "node --test src/**/*.test.ts",
         "prepublishOnly": "npm run build"
+    },
+    "devDependencies": {
+        "openapi-typescript": "^7.13.0"
     }
 }

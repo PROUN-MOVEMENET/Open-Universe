@@ -1,0 +1,1740 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/auth/signup": {
+      "post": {
+        "operationId": "AuthController_signup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an account",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Log in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Log out (stateless - client discards the token)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the authenticated user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/scenes": {
+      "post": {
+        "operationId": "ScenesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSceneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SceneDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a scene",
+        "tags": [
+          "scenes"
+        ]
+      },
+      "get": {
+        "operationId": "ScenesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SceneDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List all scenes",
+        "tags": [
+          "scenes"
+        ]
+      }
+    },
+    "/scenes/{id}": {
+      "get": {
+        "operationId": "ScenesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SceneDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get one scene by id",
+        "tags": [
+          "scenes"
+        ]
+      },
+      "patch": {
+        "operationId": "ScenesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSceneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SceneDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a scene (e.g. save its graph)",
+        "tags": [
+          "scenes"
+        ]
+      },
+      "delete": {
+        "operationId": "ScenesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted - empty body"
+          }
+        },
+        "summary": "Delete a scene",
+        "tags": [
+          "scenes"
+        ]
+      }
+    },
+    "/media": {
+      "post": {
+        "operationId": "MediaController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "uploaded",
+                      "generated"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a media file (relays through the backend to R2)",
+        "tags": [
+          "media"
+        ]
+      },
+      "get": {
+        "operationId": "MediaController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaAssetDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the authenticated user's media assets",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/media/{id}": {
+      "get": {
+        "operationId": "MediaController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one media asset by id",
+        "tags": [
+          "media"
+        ]
+      },
+      "delete": {
+        "operationId": "MediaController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted - empty body"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a media asset (removes it from R2 too)",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/presets": {
+      "post": {
+        "operationId": "PresetsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePresetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a preset, or upsert one if dto.id is set",
+        "tags": [
+          "presets"
+        ]
+      },
+      "get": {
+        "operationId": "PresetsController_findAll",
+        "parameters": [
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "character",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PresetDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List presets, optionally filtered by entity type",
+        "tags": [
+          "presets"
+        ]
+      }
+    },
+    "/presets/{id}": {
+      "get": {
+        "operationId": "PresetsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get one preset by id",
+        "tags": [
+          "presets"
+        ]
+      },
+      "patch": {
+        "operationId": "PresetsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePresetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a preset (e.g. its snapshot)",
+        "tags": [
+          "presets"
+        ]
+      },
+      "delete": {
+        "operationId": "PresetsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted - empty body"
+          }
+        },
+        "summary": "Delete a preset",
+        "tags": [
+          "presets"
+        ]
+      }
+    },
+    "/ai/jobs/{id}": {
+      "get": {
+        "operationId": "JobsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiJobDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Poll an async AI job (e.g. Veo) by id",
+        "tags": [
+          "ai-jobs"
+        ]
+      }
+    },
+    "/ai/gemini/models": {
+      "get": {
+        "operationId": "GeminiController_models",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiModelsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List Gemini models supporting generateContent",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/ai/gemini/text": {
+      "post": {
+        "operationId": "GeminiController_text",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateTextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiTextResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate text",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/ai/gemini/vision": {
+      "post": {
+        "operationId": "GeminiController_vision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateVisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiTextResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Describe/answer a question about an image",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/ai/gemini/imagen": {
+      "post": {
+        "operationId": "GeminiController_imagen",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateImagenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImagenSuccessDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImagenFilteredDto"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate an image (Imagen 4)",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/ai/gemini/nano-banana": {
+      "post": {
+        "operationId": "GeminiController_nanoBanana",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateNanoBananaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NanoBananaResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate an image from reference images (Nano Banana)",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/ai/gemini/lyria": {
+      "post": {
+        "operationId": "GeminiController_lyria",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateLyriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LyriaResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate music (Lyria)",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/ai/gemini/veo": {
+      "post": {
+        "operationId": "GeminiController_veo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateVeoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAcceptedResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate a video (Veo) - queued, poll GET /ai/jobs/:id for the result",
+        "tags": [
+          "ai-gemini"
+        ]
+      }
+    },
+    "/pinterest/oauth/authorize": {
+      "get": {
+        "operationId": "PinterestController_authorize",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAuthorizeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the Pinterest authorize URL to open in a popup",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    },
+    "/pinterest/oauth/callback": {
+      "get": {
+        "operationId": "PinterestController_callback",
+        "parameters": [
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "code",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to the frontend callback page (success or error)"
+          }
+        },
+        "summary": "Pinterest OAuth redirect target",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    },
+    "/pinterest/connection": {
+      "get": {
+        "operationId": "PinterestController_connection",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestConnectionStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check whether the current user has connected Pinterest",
+        "tags": [
+          "pinterest"
+        ]
+      },
+      "delete": {
+        "operationId": "PinterestController_disconnect",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disconnect Pinterest",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    },
+    "/pinterest/boards": {
+      "get": {
+        "operationId": "PinterestController_boards",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestBoardsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the connected user's Pinterest boards",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    },
+    "/pinterest/boards/{boardId}/pins": {
+      "get": {
+        "operationId": "PinterestController_pins",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestPinsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List a board's pins",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Open Universe API",
+    "description": "Raw OpenAPI spec: /api-json",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "SignupDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64,
+            "example": "aram_dev"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "Арам"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 64,
+            "example": "Петросян"
+          }
+        },
+        "required": [
+          "username",
+          "password",
+          "firstName"
+        ]
+      },
+      "TeamRole": {
+        "type": "string",
+        "enum": [
+          "Режиссер",
+          "Разработчик",
+          "Художник",
+          "Стилист"
+        ]
+      },
+      "AuthUserDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamRole"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "role",
+          "id",
+          "username",
+          "firstName",
+          "lastName"
+        ]
+      },
+      "AuthResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "token"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "aram_dev"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "MeResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "CreateSceneDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Сцена 1"
+          },
+          "graph": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Verbatim frontend scene graph shape ({ nodes, edges }) - see GraphContext.tsx"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Nullable until AuthModule/UsersModule exist - no owner is assigned yet"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "SceneDto": {
+        "type": "object",
+        "properties": {
+          "graph": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Verbatim frontend scene graph shape ({ nodes, edges }) - see GraphContext.tsx"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "graph",
+          "id",
+          "ownerId",
+          "title",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateSceneDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Сцена 1"
+          },
+          "graph": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Verbatim frontend scene graph shape ({ nodes, edges }) - see GraphContext.tsx"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Nullable until AuthModule/UsersModule exist - no owner is assigned yet"
+          }
+        }
+      },
+      "MediaAssetKind": {
+        "type": "string",
+        "enum": [
+          "uploaded",
+          "generated"
+        ]
+      },
+      "MediaAssetDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaAssetKind"
+              }
+            ]
+          },
+          "sizeBytes": {
+            "type": "string",
+            "description": "bigint column - the pg driver returns it as a string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public URL of the object in R2"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "storageKey": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sizeBytes",
+          "url",
+          "id",
+          "ownerId",
+          "storageKey",
+          "mimeType",
+          "createdAt"
+        ]
+      },
+      "CreatePresetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Client-minted id, for upsert. The frontend assigns a node its presetId at creation time (see usePresetDatabase in apps/web), before it is ever saved to the library - passing that same id here lets the first save create the row under it and every later save update it in place, instead of the backend minting a new id the frontend would then have to reconcile. Omit to let the backend generate one."
+          },
+          "entityType": {
+            "type": "string",
+            "example": "character"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ара Гехецик"
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Verbatim frontend node params for this entity type - see data/presets.ts"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Nullable until AuthModule/UsersModule exist - no owner is assigned yet"
+          }
+        },
+        "required": [
+          "entityType",
+          "name",
+          "snapshot"
+        ]
+      },
+      "PresetDto": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Verbatim frontend node params for this entity type - see data/presets.ts"
+          },
+          "id": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot",
+          "id",
+          "entityType",
+          "ownerId",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdatePresetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Client-minted id, for upsert. The frontend assigns a node its presetId at creation time (see usePresetDatabase in apps/web), before it is ever saved to the library - passing that same id here lets the first save create the row under it and every later save update it in place, instead of the backend minting a new id the frontend would then have to reconcile. Omit to let the backend generate one."
+          },
+          "entityType": {
+            "type": "string",
+            "example": "character"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ара Гехецик"
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Verbatim frontend node params for this entity type - see data/presets.ts"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Nullable until AuthModule/UsersModule exist - no owner is assigned yet"
+          }
+        }
+      },
+      "AiJobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "in_progress",
+          "completed",
+          "failed",
+          "nsfw"
+        ]
+      },
+      "AiJobDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiJobStatus"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Provider-specific result payload, set once completed"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "result",
+          "id",
+          "ownerId",
+          "provider",
+          "kind",
+          "error",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "GeminiModelInfoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "GeminiModelsResponseDto": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeminiModelInfoDto"
+            }
+          }
+        },
+        "required": [
+          "models"
+        ]
+      },
+      "GenerateTextDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "Write a haiku about Yerevan"
+          },
+          "model": {
+            "type": "string",
+            "example": "gemini-flash-latest"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "GeminiTextResponseDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "GenerateVisionDto": {
+        "type": "object",
+        "properties": {
+          "imageBase64": {
+            "type": "string",
+            "description": "Base64-encoded image bytes (no data: prefix)"
+          },
+          "query": {
+            "type": "string",
+            "example": "Describe this scene"
+          },
+          "model": {
+            "type": "string",
+            "example": "gemini-flash-latest"
+          }
+        },
+        "required": [
+          "imageBase64",
+          "query"
+        ]
+      },
+      "ImagenSuccessDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "dataUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "dataUrl"
+        ]
+      },
+      "ImagenFilteredDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "GenerateImagenDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "A duduk player at sunset over Yerevan"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "ImagenOptions - see apps/web/src/core/services/gemini.ts"
+          }
+        },
+        "required": [
+          "prompt",
+          "options"
+        ]
+      },
+      "GenerateNanoBananaDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "Put this character into a snowy Dilijan street"
+          },
+          "imageBase64List": {
+            "description": "Base64-encoded reference images",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "NanoBananaOptions - see apps/web/src/core/services/gemini.ts"
+          }
+        },
+        "required": [
+          "prompt",
+          "imageBase64List",
+          "options"
+        ]
+      },
+      "NanoBananaResponseDto": {
+        "type": "object",
+        "properties": {
+          "dataUrl": {
+            "type": "string",
+            "description": "First of dataUrls - kept for clients that predate dataUrls"
+          },
+          "dataUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "dataUrl",
+          "dataUrls"
+        ]
+      },
+      "GenerateLyriaDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "A melancholic duduk melody over a slow ambient pad"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "LyriaOptions - see apps/web/src/core/services/gemini.ts"
+          }
+        },
+        "required": [
+          "prompt",
+          "options"
+        ]
+      },
+      "LyriaResponseDto": {
+        "type": "object",
+        "properties": {
+          "dataUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataUrl"
+        ]
+      },
+      "GenerateVeoDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "A drone shot flying over the Cascade in Yerevan"
+          },
+          "imageBase64": {
+            "type": "string",
+            "nullable": true,
+            "description": "Base64-encoded reference image, or null"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "VeoOptions - see apps/web/src/core/services/gemini.ts"
+          }
+        },
+        "required": [
+          "prompt",
+          "options"
+        ]
+      },
+      "JobAcceptedResponseDto": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "Poll GET /ai/jobs/:id with it"
+          }
+        },
+        "required": [
+          "jobId"
+        ]
+      },
+      "PinterestAuthorizeResponseDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "PinterestConnectionStatusDto": {
+        "type": "object",
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "pinterestUsername": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "connected"
+        ]
+      },
+      "PinterestBoardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PinterestBoardsResponseDto": {
+        "type": "object",
+        "properties": {
+          "boards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PinterestBoardDto"
+            }
+          }
+        },
+        "required": [
+          "boards"
+        ]
+      },
+      "PinterestPinDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "image"
+        ]
+      },
+      "PinterestPinsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PinterestPinDto"
+            }
+          }
+        },
+        "required": [
+          "pins"
+        ]
+      }
+    }
+  }
+}
