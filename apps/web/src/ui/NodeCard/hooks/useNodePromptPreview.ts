@@ -1,7 +1,7 @@
 import type { GenerationHistoryState, NodeParams } from "@/types.ts";
 import { ENTITY_GENERATION_NODE_TYPES, RICH_ENTITY_NODE_TYPES } from "@/data/nodes.ts";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
-import { useNarrativeContext } from "@/store/contexts/NarrativeContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { useNarrativeContext } from "@/store/hooks/useNarrativeContext.ts";
 import { collectConnectedEntities, composeRawPrompt, entityFromNode } from "@/core/scenePrompt.ts";
 import { currentHistoryRef } from "@/core/generationHistory.ts";
 import { entityJsonPayload } from "@/schemas/entities/schemas.ts";

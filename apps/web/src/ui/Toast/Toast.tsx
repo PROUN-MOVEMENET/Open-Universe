@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 import styles from "@/ui/Toast/Toast.module.css";
 
 export function Toast() {

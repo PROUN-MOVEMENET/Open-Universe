@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "@hayverse/api-client";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
 
 // Connect/disconnect the user's Pinterest account. The OAuth flow runs in a

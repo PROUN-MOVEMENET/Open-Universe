@@ -1,7 +1,7 @@
 import cn from "classnames";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
-import { useModalContext } from "@/store/contexts/ModalContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
+import { useModalContext } from "@/store/hooks/useModalContext.ts";
 import { useFullscreenToggle } from "@/ui/hooks/useFullscreenToggle.ts";
 import { useRequireAuth } from "@/ui/hooks/useRequireAuth.ts";
 import styles from "@/ui/Topbar/Topbar.module.css";

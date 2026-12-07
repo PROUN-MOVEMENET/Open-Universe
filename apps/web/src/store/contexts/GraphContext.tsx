@@ -1,12 +1,4 @@
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     addEdge,
     applyEdgeChanges,
@@ -33,8 +25,8 @@ import type { NodeParams, NodeRef, Port, TimelineScene } from "@/types.ts";
 import type { NodeType } from "@hayverse/shared";
 import type { Scene } from "@hayverse/api-client";
 import type { SceneOutput } from "@/core/graph.ts";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
 import { readRaw, removeKey, writeRaw } from "@/utils/browserStorage.ts";
 import { buildPhotoPorts } from "@/core/characterPorts.ts";
 import { MAX_ENTITY_PHOTOS } from "@/schemas/entities/schemaHelpers.ts";
@@ -42,6 +34,7 @@ import type { EntityPhoto } from "@/schemas/entities/schemaHelpers.ts";
 import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
 import { useGraphExecution } from "@/store/hooks/useGraphExecution.ts";
 import { useGraphHistory } from "@/store/hooks/useGraphHistory.ts";
+import { GraphContext } from "@/store/hooks/useGraphContext.ts";
 
 const ACTIVE_SCENE_KEY = "hv_active_scene_id";
 const TIMELINE_DURATION_KEY = "hv_timeline_duration";
@@ -344,7 +337,7 @@ function findPort(
     return ports?.find((p) => p.id === handleId);
 }
 
-interface GraphCtx {
+export interface GraphCtx {
     nodes: Node<NodeParams>[];
     edges: Edge[];
     resolved: Record<string, unknown>;
@@ -407,9 +400,6 @@ interface GraphCtx {
     totalDuration: number;
     setTotalDuration: (seconds: number) => void;
 }
-
-const Ctx = createContext<GraphCtx>(null!);
-export const useGraphContext = () => useContext(Ctx);
 
 export function GraphProvider({
     children,
@@ -1102,5 +1092,5 @@ export function GraphProvider({
         setTotalDuration,
     };
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <GraphContext.Provider value={ctx}>{children}</GraphContext.Provider>;
 }

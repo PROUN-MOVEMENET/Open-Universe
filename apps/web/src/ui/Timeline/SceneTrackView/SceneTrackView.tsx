@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import cn from "classnames";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { TimelineScene } from "@/types.ts";
 import { useResolvedMediaUrls } from "@/core/mediaRef.ts";
 import { ConfirmDialog } from "@/ui/components/ConfirmDialog/ConfirmDialog.tsx";

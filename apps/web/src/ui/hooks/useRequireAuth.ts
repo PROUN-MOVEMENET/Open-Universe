@@ -1,7 +1,7 @@
 import { useCallback } from "react";
-import { useAuthContext } from "@/store/contexts/AuthContext.tsx";
-import { useModalContext } from "@/store/contexts/ModalContext.tsx";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useAuthContext } from "@/store/hooks/useAuthContext.ts";
+import { useModalContext } from "@/store/hooks/useModalContext.ts";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 
 // Gate in front of every generation entry point (a node's ▶, the character and
 // output_scene wands, «Прогнать граф»). Generated media is stored through

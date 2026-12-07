@@ -1,6 +1,6 @@
 import type { NodeParams } from "@/types.ts";
 import { AI_MODEL_NODE_TYPES, ENTITY_GENERATION_NODE_TYPES } from "@/data/nodes.ts";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { useOutputSceneGeneration } from "@/ui/NodeCard/hooks/useOutputSceneGeneration.ts";
 import { useEntityPhotoGeneration } from "@/ui/NodeCard/hooks/useEntityPhotoGeneration.ts";
 import { useRequireAuth } from "@/ui/hooks/useRequireAuth.ts";

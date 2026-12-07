@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { NodeRef } from "@/types.ts";
-import { usePresetLibraryContext } from "@/store/contexts/PresetLibraryContext.tsx";
+import { usePresetLibraryContext } from "@/store/hooks/usePresetLibraryContext.ts";
 import { ENTITY_PARAM_DEFAULTS, ENTITY_PARAM_SCHEMAS } from "@/schemas/entities/schemas.ts";
 import { paramReaches, type EntityPhoto } from "@/schemas/entities/schemaHelpers.ts";
 import type { NodeParamsProps, PresetCardItem } from "@/ui/NodeCard/params/common/types.ts";

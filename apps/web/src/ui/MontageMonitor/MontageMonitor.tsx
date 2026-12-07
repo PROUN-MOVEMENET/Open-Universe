@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { useFullscreenToggle } from "@/ui/hooks/useFullscreenToggle.ts";
 import { useMonitorDrag } from "@/ui/MontageMonitor/hooks/useMonitorDrag.ts";
 import { useMonitorPlayback } from "@/ui/MontageMonitor/hooks/useMonitorPlayback.ts";

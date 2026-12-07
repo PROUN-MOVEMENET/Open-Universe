@@ -55,7 +55,7 @@ PR — сразу **draft** (`gh pr create --draft --base main`), даже ес�
 ## 4. Запрещено
 
 - `apps/api/**`, `packages/**` (кроме строки в `NODE_TYPES`, см. п. 2);
-- `apps/web/src/store/contexts/*`;
+- `apps/web/src/store/contexts/*` и `store/hooks/use*Context.ts` (общее состояние);
 - значения в `apps/web/src/styles/tokens.css` (использовать токены можно, менять или добавлять —
   нет);
 - конфиги и CI: `package.json`, `next.config.ts`, `tsconfig*`, eslint/prettier, `.github/**`,

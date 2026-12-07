@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
 import type { NodeParamsProps } from "@/ui/NodeCard/params/common/types.ts";
 import { PinterestParams } from "@/ui/NodeCard/params/pinterest/PinterestParams.tsx";
 import {

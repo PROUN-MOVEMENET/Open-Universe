@@ -1,7 +1,7 @@
 import { useState } from "react";
 import cn from "classnames";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
-import { useModalContext } from "@/store/contexts/ModalContext.tsx";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
+import { useModalContext } from "@/store/hooks/useModalContext.ts";
 import { useSignupForm } from "@/ui/Modals/hooks/useSignupForm.ts";
 import { useLoginForm } from "@/ui/Modals/hooks/useLoginForm.ts";
 import { usePinterestIntegration } from "@/ui/Modals/hooks/usePinterestIntegration.ts";

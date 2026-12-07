@@ -3,7 +3,7 @@ import styles from "@/ui/components/Select/Select.module.css";
 
 export type SelectOption = string | { value: string; label: string };
 
-export function normalizeOption(option: SelectOption): { value: string; label: string } {
+function normalizeOption(option: SelectOption): { value: string; label: string } {
     return typeof option === "string" ? { value: option, label: option } : option;
 }
 

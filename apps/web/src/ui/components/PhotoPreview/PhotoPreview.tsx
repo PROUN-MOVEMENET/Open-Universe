@@ -7,6 +7,7 @@ import { putBlob, useResolvedMediaUrls } from "@/core/mediaRef.ts";
 import { MediaSlider } from "@/ui/NodeCard/MediaSlider/MediaSlider.tsx";
 import { TextField } from "@/ui/components/TextField/TextField.tsx";
 import { SelectField } from "@/ui/components/SelectField/SelectField.tsx";
+import { newPhotoEntry } from "@/ui/components/PhotoPreview/newPhotoEntry.ts";
 import styles from "@/ui/components/PhotoPreview/PhotoPreview.module.css";
 
 // Leading blank is explicit so a role can be cleared again — Select only
@@ -15,13 +16,6 @@ const ROLE_OPTIONS = [
     { value: "", label: "—" },
     ...PHOTO_ROLES.map((role) => ({ value: role, label: PHOTO_ROLE_LABELS[role] })),
 ];
-
-// A fresh gallery entry: included by default, undescribed. Every "add a photo"
-// path (upload, media library, accepting a generated variant) goes through
-// this so the shape stays in one place.
-export function newPhotoEntry(ref: string): EntityPhoto {
-    return { ref, include: true };
-}
 
 // MediaSlider + clickable thumbnail strip for picking the cover photo, split
 // out so it can be positioned independently of the rest of the photo section

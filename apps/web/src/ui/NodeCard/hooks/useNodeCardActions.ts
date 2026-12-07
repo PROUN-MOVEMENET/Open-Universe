@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { NodeType } from "@hayverse/shared";
 import type { NodeParams } from "@/types.ts";
 import { NODE_TEMPLATES, RICH_ENTITY_NODE_TYPES } from "@/data/nodes.ts";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 
 // Node card chrome actions: rename, header toggles (pin labels, prompt
 // panel, JSON preview), the ⋯ menu (duplicate/delete) and dynamic pins.

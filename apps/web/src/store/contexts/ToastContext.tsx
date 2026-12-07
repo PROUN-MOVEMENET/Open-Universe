@@ -1,12 +1,10 @@
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { ToastContext } from "@/store/hooks/useToastContext.ts";
 
-interface ToastCtx {
+export interface ToastCtx {
     toast: string | null;
     showToast: (msg: string) => void;
 }
-
-const Ctx = createContext<ToastCtx>(null!);
-export const useToastContext = () => useContext(Ctx);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
     const [toast, setToast] = useState<string | null>(null);
@@ -20,5 +18,5 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
     const ctx: ToastCtx = { toast, showToast };
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <ToastContext.Provider value={ctx}>{children}</ToastContext.Provider>;
 }

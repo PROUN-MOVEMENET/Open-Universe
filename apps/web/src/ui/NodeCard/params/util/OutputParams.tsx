@@ -2,11 +2,9 @@ import { useRef } from "react";
 import cn from "classnames";
 import { useCategoryTags } from "@/ui/NodeCard/params/common/useCategoryTags.ts";
 import type { EEP, NodeParamsProps } from "@/ui/NodeCard/params/common/types.ts";
-import {
-    type SceneNarrativeSettings,
-    useNarrativeContext,
-} from "@/store/contexts/NarrativeContext.tsx";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import type { SceneNarrativeSettings } from "@/schemas/narrative/sceneNarrativeSettings.schema.ts";
+import { useNarrativeContext } from "@/store/hooks/useNarrativeContext.ts";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { useOutputSceneGeneration } from "@/ui/NodeCard/hooks/useOutputSceneGeneration.ts";
 import { SelectField } from "@/ui/components/SelectField/SelectField.tsx";
 import { TextField } from "@/ui/components/TextField/TextField.tsx";

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import type { Node } from "@xyflow/react";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { NodeParams } from "@/types.ts";
 
 // Graph state shaped for <ReactFlow>: nodes/edges with selection and colors

@@ -1,7 +1,8 @@
-import { createContext, useContext, useMemo } from "react";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
+import { useMemo } from "react";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
 import { AUTH_ROLES, type AuthStatus } from "@hayverse/shared";
 import { getTokenIssuedAt } from "@/core/auth/tokenStore.ts";
+import { AuthContext } from "@/store/hooks/useAuthContext.ts";
 
 export interface Session {
     userId: string;
@@ -9,14 +10,11 @@ export interface Session {
     issuedAt: number;
 }
 
-interface AuthCtx {
+export interface AuthCtx {
     status: AuthStatus;
     session: Session | null;
     signOut: () => void;
 }
-
-const Ctx = createContext<AuthCtx>(null!);
-export const useAuthContext = () => useContext(Ctx);
 
 // UserContext now holds a real backend-authenticated identity (JWT bearer
 // token, see core/auth/tokenStore.ts); this context still just derives
@@ -42,5 +40,5 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signOut: logOut,
     };
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <AuthContext.Provider value={ctx}>{children}</AuthContext.Provider>;
 }
