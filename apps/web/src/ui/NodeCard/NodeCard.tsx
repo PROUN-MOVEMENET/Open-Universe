@@ -4,7 +4,7 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import type { NodeType } from "@hayverse/shared";
 import type { NodeParams, Port, PortType } from "@/types.ts";
 import { ENTITY_KIND_OPTIONS, NODE_TEMPLATES, RICH_ENTITY_NODE_TYPES } from "@/data/nodes.ts";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { useNodeGenerate } from "@/ui/NodeCard/hooks/useNodeGenerate.ts";
 import { useNodeCardActions } from "@/ui/NodeCard/hooks/useNodeCardActions.ts";
 import { useNodeOutputHistory } from "@/ui/NodeCard/hooks/useNodeOutputHistory.ts";

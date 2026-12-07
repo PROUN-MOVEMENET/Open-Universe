@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 
 // Ctrl/Cmd+C / V (copy-paste = duplicate the selected node), Ctrl/Cmd+Z
 // (undo) and Ctrl/Cmd+Shift+Z (redo) on the canvas — ignored while typing in

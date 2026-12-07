@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import cn from "classnames";
 import type { GlobeInstance } from "globe.gl";
 import * as THREE from "three";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { WGS84Coordinates } from "@/types.ts";
 import type { CharacterNodeParams } from "@/schemas/entities/character.schema.ts";
 import type { LocationNodeParams } from "@/schemas/entities/location.schema.ts";

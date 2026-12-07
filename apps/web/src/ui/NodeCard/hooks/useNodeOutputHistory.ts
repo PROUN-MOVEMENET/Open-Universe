@@ -1,6 +1,6 @@
 import type { GenerationHistoryState, NodeParams } from "@/types.ts";
 import { HISTORY_NODE_TYPES } from "@/data/nodes.ts";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { useGenerationHistory } from "@/ui/NodeCard/hooks/useGenerationHistory.ts";
 import { generateSeed } from "@/core/seed.ts";
 

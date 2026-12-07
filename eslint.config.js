@@ -26,7 +26,12 @@ export default tseslint.config(
         rules: {
             ...reactHooks.configs.recommended.rules,
             "react-hooks/exhaustive-deps": "error",
-            "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+            "react-refresh/only-export-components": [
+                "warn",
+                // metadata/viewport: Next.js route-segment exports (app/layout.tsx),
+                // required to live next to the component.
+                { allowConstantExport: true, allowExportNames: ["metadata", "viewport"] },
+            ],
             "@typescript-eslint/no-floating-promises": "error",
             "@typescript-eslint/no-unused-vars": "off",
             "unused-imports/no-unused-imports": "error",

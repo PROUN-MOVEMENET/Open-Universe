@@ -1,14 +1,12 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ModalType } from "@hayverse/shared";
+import { ModalContext } from "@/store/hooks/useModalContext.ts";
 
-interface ModalCtx {
+export interface ModalCtx {
     modalType: ModalType | null;
     openModal: (type: ModalType) => void;
     closeModal: () => void;
 }
-
-const Ctx = createContext<ModalCtx>(null!);
-export const useModalContext = () => useContext(Ctx);
 
 export function ModalProvider({ children }: { children: React.ReactNode }) {
     const [modalType, setModalType] = useState<ModalType | null>(null);
@@ -18,5 +16,5 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
 
     const ctx: ModalCtx = { modalType, openModal, closeModal };
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <ModalContext.Provider value={ctx}>{children}</ModalContext.Provider>;
 }

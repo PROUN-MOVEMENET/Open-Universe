@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import cn from "classnames";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
-import { usePlayerContext } from "@/store/contexts/PlayerContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { usePlayerContext } from "@/store/hooks/usePlayerContext.ts";
 import { formatTime } from "@/ui/Timeline/timelineUtils.ts";
 import { SceneTrackView } from "@/ui/Timeline/SceneTrackView/SceneTrackView.tsx";
 import { SynapsesCanvas } from "@/ui/Timeline/SynapsesCanvas/SynapsesCanvas.tsx";

@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Preset } from "@hayverse/api-client";
 import type { EntityPresets } from "@/types.ts";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 import { removeKey } from "@/utils/browserStorage.ts";
 import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
+import { PresetLibraryContext } from "@/store/hooks/usePresetLibraryContext.ts";
 
 // Pre-cutover leftover key: every entity type's preset library now lives
 // exclusively in the backend (PresetsModule) — this is only referenced once
@@ -26,7 +27,7 @@ function groupBackendPresets(rows: Preset[]): PresetLibrary {
     return grouped;
 }
 
-interface PresetLibraryCtx {
+export interface PresetLibraryCtx {
     library: PresetLibrary;
     // True until the initial `presets.list()` call settles. A node can render
     // with a valid, saved `presetId` before this resolves (see
@@ -36,9 +37,6 @@ interface PresetLibraryCtx {
     addPreset: (entityType: string, presetId: string, snapshot: Record<string, unknown>) => void;
     removePreset: (entityType: string, presetId: string) => void;
 }
-
-const Ctx = createContext<PresetLibraryCtx>(null!);
-export const usePresetLibraryContext = () => useContext(Ctx);
 
 export function PresetLibraryProvider({ children }: { children: React.ReactNode }) {
     const { showToast } = useToastContext();
@@ -100,5 +98,5 @@ export function PresetLibraryProvider({ children }: { children: React.ReactNode 
 
     const ctx: PresetLibraryCtx = { library, isLoading, addPreset, removePreset };
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <PresetLibraryContext.Provider value={ctx}>{children}</PresetLibraryContext.Provider>;
 }

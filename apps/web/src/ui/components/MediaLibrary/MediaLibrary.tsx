@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import cn from "classnames";
 import type { MediaAsset } from "@hayverse/api-client";
 import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
 import { CircleLoader } from "@/ui/components/CircleLoader/CircleLoader.tsx";
 import { IconButton } from "@/ui/components/IconButton/IconButton.tsx";
 import styles from "@/ui/components/MediaLibrary/MediaLibrary.module.css";

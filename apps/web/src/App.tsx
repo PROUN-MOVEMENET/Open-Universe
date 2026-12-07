@@ -4,7 +4,7 @@ import cn from "classnames";
 import dynamic from "next/dynamic";
 import type { Scene } from "@hayverse/api-client";
 import { AppProviders } from "@/store/AppProviders.tsx";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { isProviderConfigured } from "@/core/api/env.ts";
 import { Topbar } from "@/ui/Topbar/Topbar.tsx";
 import { NodeEditor } from "@/ui/NodeEditor/NodeEditor.tsx";

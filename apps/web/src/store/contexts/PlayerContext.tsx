@@ -1,10 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { findSceneAtTime } from "@/ui/Timeline/timelineUtils.ts";
+import { PlayerContext } from "@/store/hooks/usePlayerContext.ts";
 
 const SPEED_LIST = [0.5, 1.0, 1.5, 2.0];
 
-interface PlayerCtx {
+export interface PlayerCtx {
     currentTime: number;
     setCurrentTime: (t: number) => void;
     isPlaying: boolean;
@@ -42,9 +43,6 @@ interface PlayerCtx {
     editorFollowsPlayback: boolean;
     setEditorFollowsPlayback: (v: boolean) => void;
 }
-
-const Ctx = createContext<PlayerCtx>(null!);
-export const usePlayerContext = () => useContext(Ctx);
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const { scenes, totalDuration, activeSceneId, setActiveSceneId } = useGraphContext();
@@ -175,5 +173,5 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setEditorFollowsPlayback,
     };
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <PlayerContext.Provider value={ctx}>{children}</PlayerContext.Provider>;
 }

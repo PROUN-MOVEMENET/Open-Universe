@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError } from "@hayverse/api-client";
 import type { PinterestConnectionStatus } from "@hayverse/api-client";
 import type { CurrentUser, TeamMember } from "@/types.ts";
 import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
 import { clearToken, getToken, setToken } from "@/core/auth/tokenStore.ts";
+import { UserContext } from "@/store/hooks/useUserContext.ts";
 
 const INITIAL_TEAM: TeamMember[] = [
     {
@@ -41,7 +42,7 @@ export interface SignupInput {
     lastName?: string;
 }
 
-interface UserCtx {
+export interface UserCtx {
     currentUser: CurrentUser | null;
     hasAccount: boolean;
     team: TeamMember[];
@@ -60,9 +61,6 @@ interface UserCtx {
     logIn: (username: string, password: string) => Promise<AuthResult>;
     logOut: () => void;
 }
-
-const Ctx = createContext<UserCtx>(null!);
-export const useUserContext = () => useContext(Ctx);
 
 function authErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof ApiError) {
@@ -168,5 +166,5 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         [currentUser, hydrated, pinterestStatus, refreshPinterestStatus, signUp, logIn, logOut],
     );
 
-    return <Ctx.Provider value={ctx}>{children}</Ctx.Provider>;
+    return <UserContext.Provider value={ctx}>{children}</UserContext.Provider>;
 }

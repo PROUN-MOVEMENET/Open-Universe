@@ -1,6 +1,6 @@
 import cn from "classnames";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
-import { useNarrativeContext } from "@/store/contexts/NarrativeContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { useNarrativeContext } from "@/store/hooks/useNarrativeContext.ts";
 import { CONFLICT_TARGETS } from "@hayverse/shared";
 import styles from "@/ui/Timeline/Timeline.module.css";
 

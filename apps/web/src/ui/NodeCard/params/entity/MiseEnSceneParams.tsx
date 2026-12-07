@@ -8,7 +8,8 @@ import {
     type MiseEnSceneNodeParams,
 } from "@/schemas/entities/miseEnScene.schema.ts";
 import { PresetsField } from "@/ui/NodeCard/params/entity/PresetsField/PresetsField.tsx";
-import { newPhotoEntry, PhotoPreview } from "@/ui/components/PhotoPreview/PhotoPreview.tsx";
+import { newPhotoEntry } from "@/ui/components/PhotoPreview/newPhotoEntry.ts";
+import { PhotoPreview } from "@/ui/components/PhotoPreview/PhotoPreview.tsx";
 import type { EntityPhoto } from "@/schemas/entities/schemaHelpers.ts";
 import { NumberField } from "@/ui/components/NumberField/NumberField.tsx";
 import { TextField } from "@/ui/components/TextField/TextField.tsx";

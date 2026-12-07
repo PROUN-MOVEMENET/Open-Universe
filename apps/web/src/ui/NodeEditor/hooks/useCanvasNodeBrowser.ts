@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from "react";
 import { useReactFlow } from "@xyflow/react";
 import type { NodeType } from "@hayverse/shared";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 
 type BrowserAt = {
     screen: { x: number; y: number };

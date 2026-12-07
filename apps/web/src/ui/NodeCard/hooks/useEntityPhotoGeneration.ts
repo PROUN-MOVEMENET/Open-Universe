@@ -3,7 +3,7 @@ import { characterPhotoGenDefaults } from "@/schemas/entities/character.schema.t
 import type { EntityPhoto } from "@/schemas/entities/schemaHelpers.ts";
 import { MAX_ENTITY_PHOTOS } from "@/schemas/entities/schemaHelpers.ts";
 import type { GenerationHistoryState, NodeParams, NodeRef } from "@/types.ts";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 import { useGenerationHistory } from "@/ui/NodeCard/hooks/useGenerationHistory.ts";
 import { useImageGeneration } from "@/ui/NodeCard/hooks/useImageGeneration.ts";
 import { useRequireAuth } from "@/ui/hooks/useRequireAuth.ts";
@@ -11,7 +11,7 @@ import { geminiApiClient } from "@/core/api/index.ts";
 import { nanoBananaRequestFromSlice } from "@/core/api/gemini/dto.ts";
 import { composeScenePrompt, entityFromNode } from "@/core/scenePrompt.ts";
 import { generateSeed } from "@/core/seed.ts";
-import { newPhotoEntry } from "@/ui/components/PhotoPreview/PhotoPreview.tsx";
+import { newPhotoEntry } from "@/ui/components/PhotoPreview/newPhotoEntry.ts";
 
 // An entity's own photo-generation stream (character today — see
 // ENTITY_GENERATION_NODE_TYPES), lifted out of CharacterParams so NodeCard can

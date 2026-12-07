@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { useGraphContext } from "@/store/contexts/GraphContext.tsx";
-import { usePlayerContext } from "@/store/contexts/PlayerContext.tsx";
+import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { usePlayerContext } from "@/store/hooks/usePlayerContext.ts";
 import { useResolvedMediaUrl } from "@/core/mediaRef.ts";
 
 // What the monitor shows under the playhead, and the <video> kept in

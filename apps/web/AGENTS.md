@@ -36,7 +36,7 @@ CSS Modules, zod + react-hook-form для параметров нод. `src/` �
 | Общее для 2+ фич                            | компонент → `ui/components/`, хук → `ui/hooks/`                                                    |
 | Хуки одной фичи                             | `ui/<Feature>/hooks/` (пример — `ui/NodeCard/hooks/`)                                              |
 | Общие хуки без знания о фиче                | `ui/hooks/`                                                                                        |
-| Состояние: контексты и их внутренние хуки   | `store/contexts/`, `store/hooks/`                                                                  |
+| Состояние: провайдеры / контекст и хуки     | `store/contexts/<Name>Context.tsx` / `store/hooks/use<Name>Context.ts`                             |
 | Доменная логика (граф, промпты, медиа, сид) | `core/` — чистые функции, без React-разметки; клиенты API — `core/api/`                            |
 | Хелперы без знания о домене                 | `utils/` (`browserStorage`, `delay`, `urlToBase64`)                                                |
 | Схемы и дефолты параметров нод              | `schemas/`                                                                                         |
@@ -224,6 +224,11 @@ Params нод разложены по группам: `params/entity/`, `params/
 | URL по медиа-ref'у в компоненте                                 | `useResolvedMediaUrl` / `useResolvedMediaUrls` (`core/mediaRef.ts`)                         |
 
 ### Состояние — `store/contexts/*`
+
+Провайдер — `store/contexts/<Name>Context.tsx` (экспортирует только компонент и типы), сам
+объект контекста и хук `use<Name>Context` — `store/hooks/use<Name>Context.ts`: файл с компонентом
+не должен экспортировать ничего, кроме компонентов, иначе Fast Refresh перезагружает модуль
+целиком (`react-refresh/only-export-components`).
 
 | Нужно                                                                        | Используй                                                                           |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |

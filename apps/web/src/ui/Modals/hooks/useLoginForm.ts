@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useUserContext } from "@/store/contexts/UserContext.tsx";
-import { useToastContext } from "@/store/contexts/ToastContext.tsx";
+import { useUserContext } from "@/store/hooks/useUserContext.ts";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
 
 export function useLoginForm(onSuccess: () => void) {
     const { logIn } = useUserContext();
