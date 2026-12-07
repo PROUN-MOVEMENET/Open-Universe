@@ -63,16 +63,17 @@ chore: add CI, local dev stack and agent guardrails
 | Архитектурное решение или отказ от прежнего                     | `docs/DECISIONS.md` (новая запись)                        |
 | Новый переиспользуемый компонент/хук/утилита, новый модуль API  | карта в `apps/web/AGENTS.md` / `apps/api/AGENTS.md`       |
 | Новая переменная окружения                                      | `.env.example` соответствующего приложения                |
-| Новый или изменённый эндпоинт                                   | `packages/api-client` (код, не документ — но в том же PR) |
+| Новый или изменённый эндпоинт / DTO                             | `packages/api-client` (код, не документ — но в том же PR) |
 
 ## CI
 
 `.github/workflows/ci.yml` запускается на каждый PR и push в `main`, два job'а:
 
 - **`web`** (Node 24, npm): `npm ci` (собирает `packages/*`) → `prettier --check .` →
-  `npm run lint` → `typecheck` всех workspaces → тесты `packages/api-client` → `npm run build`.
+  `npm run lint` → сгенерированные типы `packages/api-client` совпадают с `openapi.json` →
+  `typecheck` всех workspaces → тесты `packages/api-client` → `npm run build`.
 - **`api`** (Bun, из `apps/api`): `bun install --frozen-lockfile` → `typecheck` → eslint →
-  `build` → `test`.
+  `build` → снапшот `packages/api-client/openapi.json` совпадает с API → `test`.
 
 Локально pre-commit hook (husky + `lint-staged`) прогоняет typecheck workspaces, eslint и
 prettier по изменённым файлам. `apps/api` он **не** покрывает — проверки бэкенда запускать

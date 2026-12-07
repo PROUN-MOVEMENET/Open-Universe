@@ -25,8 +25,10 @@ skill не дублирует рецепт, а задаёт порядок и п
 ## 1. Реализация
 
 Шаги 1–9 рецепта из `apps/api/AGENTS.md`: сущность (регистрация в **двух** местах) → DTO
-(`class-validator` + `@ApiProperty` на каждом поле) → сервис (вся логика) → тонкий контроллер
-(`@ApiTags`, `@ApiOperation`, `JwtAuthGuard` + `@ApiBearerAuth()` для защищённых) → модуль →
+(`class-validator` + `@ApiProperty` на каждом поле; ответ — отдельный `<name>-response.dto.ts`, не
+сущность) → сервис (вся логика) → тонкий контроллер (`@ApiTags`, `@ApiOperation`,
+`@ApiOkResponse({ type })` и т.п. на каждом роуте, `JwtAuthGuard` + `@ApiBearerAuth()` для
+защищённых) → модуль →
 env → миграция → тесты → `packages/api-client`.
 
 Обязательное, что легко пропустить:
@@ -38,8 +40,11 @@ env → миграция → тесты → `packages/api-client`.
   `apps/api/README.md#миграции`; `synchronize` не включать; существующие миграции не править;
 - миграции — только против локальной БД; к прод-БД не подключаться никогда;
 - нативные npm-зависимости проверять на совместимость с Bun (`bcryptjs`, не `bcrypt`);
-- клиент: метод в `packages/api-client/src/client.ts`, типы в `src/types.ts`, экспорт в
-  `src/index.ts`, тест в `src/client.test.ts`; фронтенд зовёт эндпоинт только через него.
+- типы клиента **не писать руками**: `bun run openapi:emit` (из `apps/api/`) →
+  `npm run generate -w packages/api-client` (из корня), закоммитить `openapi.json` и
+  `src/generated/`; в `src/types.ts` — только алиас на `components["schemas"][...]`; метод в
+  `src/client.ts`, экспорт в `src/index.ts`, тест в `src/client.test.ts`; фронтенд зовёт эндпоинт
+  только через клиент.
 
 ## 2. Проверки
 
@@ -54,7 +59,9 @@ bun run test:e2e   # нужен docker compose
 ```
 
 Миграция: `bun run migration:run` → `bun run migration:revert` → `bun run migration:run`
-локально. Клиент: `npm test -w packages/api-client`, `npm run build -w packages/api-client`.
+локально. Клиент: `npm test -w packages/api-client`, `npm run build -w packages/api-client`,
+`git status` — после `openapi:emit` + `generate` нет незакоммиченных изменений в
+`packages/api-client` (CI проверяет то же).
 Swagger (`/api`) показывает новый роут с описанием.
 
 ## 3. PR

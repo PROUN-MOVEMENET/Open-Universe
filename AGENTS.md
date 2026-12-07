@@ -71,8 +71,11 @@ Skills описывают порядок действий и ссылаются 
 
 - Фронтенд и бэкенд общаются **только через `@hayverse/api-client`** (типизированный клиент,
   растёт вместе со Swagger-поверхностью `apps/api`), не через hand-written `fetch`. Новый или
-  изменённый эндпоинт → в том же PR обновить `packages/api-client` (метод в `client.ts`, типы в
-  `types.ts`, экспорт в `index.ts`, тест в `client.test.ts`).
+  изменённый эндпоинт → в том же PR обновить `packages/api-client`: типы **генерируются** из
+  OpenAPI-спека `apps/api` (`bun run openapi:emit` в `apps/api/` →
+  `npm run generate -w packages/api-client`), в `types.ts` — только алиасы; метод в `client.ts`,
+  экспорт в `index.ts`, тест в `client.test.ts`. Подробно — шаг 9 рецепта в
+  [apps/api/AGENTS.md](apps/api/AGENTS.md); CI падает на устаревшем снапшоте.
 - Closed-value домены (типы нод, портов, ролей и т.п.) живут в `@hayverse/shared`
   (`packages/shared/src/enums/<домен>.ts`, всё реэкспортируется из `src/index.ts`). По умолчанию —
   `as const`-массив + производный union-тип: так список можно перебирать и отдавать в zod
