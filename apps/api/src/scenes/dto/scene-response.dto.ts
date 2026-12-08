@@ -1,9 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { TIMELINE_TRACKS, type TimelineTrack } from '@hayverse/shared';
 
 export class SceneDto {
   id: string;
   ownerId: string | null;
   title: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  coverRef: string | null;
+
+  timelineStart: number;
+  timelineDuration: number;
+
+  @ApiProperty({ enum: TIMELINE_TRACKS, enumName: 'TimelineTrack' })
+  timelineTrack: TimelineTrack;
 
   @ApiProperty({
     description:
