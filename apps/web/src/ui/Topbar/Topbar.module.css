@@ -70,13 +70,13 @@
 }
 
 .iconBtnActive {
-    background: rgba(239, 159, 39, 0.15);
+    background: color-mix(in srgb, var(--color-bg-accent) 15%, transparent);
     border-color: var(--color-bg-accent);
     color: var(--color-bg-accent);
 }
 
 .iconBtnActive:hover {
-    background: rgba(239, 159, 39, 0.22);
+    background: color-mix(in srgb, var(--color-bg-accent) 22%, transparent);
     color: var(--color-bg-accent);
 }
 
@@ -107,7 +107,7 @@
 .tb b {
     font-size: 11px;
     background: var(--color-bg-accent);
-    color: #fff;
+    color: var(--color-text-on-fill);
     border-radius: 50%;
     width: 18px;
     height: 18px;
@@ -120,7 +120,7 @@
 .runBtn {
     background: var(--color-bg-accent);
     border-color: var(--color-bg-accent);
-    color: #fff;
+    color: var(--color-text-on-fill);
 }
 
 .runBtn:hover {

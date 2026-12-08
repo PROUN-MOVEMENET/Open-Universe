@@ -13,7 +13,7 @@
     height: 32px;
     border-radius: 50%;
     background: var(--color-bg-accent);
-    color: #fff;
+    color: var(--color-text-on-fill);
     font-weight: 700;
     display: flex;
     align-items: center;

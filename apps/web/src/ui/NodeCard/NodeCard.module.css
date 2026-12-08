@@ -23,7 +23,7 @@
     border-color: var(--color-border-active);
     box-shadow:
         var(--shadow-md),
-        0 0 0 2px rgba(239, 159, 39, 0.25);
+        0 0 0 2px color-mix(in srgb, var(--color-bg-accent) 25%, transparent);
 }
 
 .card.cardWide {
@@ -93,7 +93,7 @@
     border-radius: 50%;
     border: none;
     background: var(--nc, var(--color-border));
-    color: #fff;
+    color: var(--color-text-on-fill);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -109,7 +109,7 @@
 }
 
 .header .runBtn i {
-    color: #fff;
+    color: var(--color-text-on-fill);
     font-size: 11px;
 }
 
@@ -145,7 +145,7 @@
 
 .wideBtnActive {
     background: var(--nc, var(--color-bg-accent));
-    color: #fff;
+    color: var(--color-text-on-fill);
 }
 
 .promptBtn {
@@ -175,7 +175,7 @@
 
 .promptBtnActive {
     background: var(--nc, var(--color-bg-accent));
-    color: #fff;
+    color: var(--color-text-on-fill);
 }
 
 .handle {
@@ -279,8 +279,8 @@ button.addEntityPin:hover {
 }
 
 .pinRemoveBtn:hover {
-    background: #e5484d;
-    color: #fff;
+    background: var(--color-danger);
+    color: var(--color-text-on-fill);
 }
 
 .pinRemoveBtn i {

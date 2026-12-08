@@ -149,7 +149,7 @@
 .pri {
     background: var(--color-bg-accent);
     border-color: var(--color-bg-accent);
-    color: #fff;
+    color: var(--color-text-on-fill);
 }
 
 .pri:hover {
@@ -235,7 +235,7 @@
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: color-mix(in srgb, var(--color-scrim) 65%, transparent);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: flex;

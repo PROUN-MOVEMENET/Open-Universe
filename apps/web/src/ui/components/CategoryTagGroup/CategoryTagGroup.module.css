@@ -25,7 +25,7 @@
 /* Compound selectors (not !important) win over :hover by coming later in
    source order at equal specificity. */
 .tagBtn.tagBtnActive {
-    background: rgba(239, 159, 39, 0.1);
+    background: color-mix(in srgb, var(--color-bg-accent) 10%, transparent);
     border-color: var(--color-bg-accent);
     color: var(--color-bg-accent);
 }
@@ -33,6 +33,6 @@
 .tagBtn.tagBtnActiveAll {
     background: var(--color-node-character);
     border-color: var(--color-node-character);
-    color: #fff;
-    box-shadow: 0 0 6px rgba(55, 138, 221, 0.3);
+    color: var(--color-text-on-fill);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-node-character) 30%, transparent);
 }

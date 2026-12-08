@@ -35,7 +35,7 @@
 button.danger {
     background: var(--color-text-danger);
     border-color: var(--color-text-danger);
-    color: #fff;
+    color: var(--color-text-on-fill);
 }
 
 button.danger:hover {

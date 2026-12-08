@@ -144,7 +144,7 @@
 
 .cardDelete:hover {
     background: var(--color-text-danger);
-    color: #fff;
+    color: var(--color-text-on-fill);
 }
 
 .cardThumb {
@@ -178,7 +178,7 @@
     height: 18px;
     border-radius: 50%;
     background: var(--color-bg-accent);
-    color: #fff;
+    color: var(--color-text-on-fill);
     display: flex;
     align-items: center;
     justify-content: center;

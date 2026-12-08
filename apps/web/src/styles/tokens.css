@@ -19,6 +19,25 @@
 
     --color-text-danger: #e05252;
 
+    /* Translucent variants are not tokens of their own: components write
+       color-mix(in srgb, var(--token) N%, transparent), so a base color
+       change carries every tint with it. The alpha steps aren't a scale
+       yet — it comes with the redesign direction. */
+    --color-bg-inset: #141310;
+    --color-bg-popover: #1e1d19;
+    --color-bg-media: #000;
+    /* Base colors for black scrims/shadows and white hairlines over media. */
+    --color-scrim: #000;
+    --color-highlight: #fff;
+
+    --color-text-on-fill: #fff; /* on accent / danger fills */
+    --color-text-on-media: #fff; /* over images, video and scrims */
+    --color-text-on-bright: #000; /* on light fills (success, accent toggle) */
+
+    --color-danger: #e5484d;
+    --color-danger-muted: #b42828;
+    --color-success: #73c850;
+
     --color-node-higgsfield: #7f77dd;
     --color-node-pinterest: #e60023;
     /* Reserved for the "Scene" concept — output_scene's own node color,
