@@ -24,8 +24,8 @@
     height: 22px;
     border-radius: 50%;
     border: none;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
+    background: color-mix(in srgb, var(--color-scrim) 55%, transparent);
+    color: var(--color-text-on-media);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -45,8 +45,8 @@
     height: 22px;
     border-radius: 50%;
     border: none;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
+    background: color-mix(in srgb, var(--color-scrim) 55%, transparent);
+    color: var(--color-text-on-media);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -70,7 +70,7 @@
     gap: 5px;
 }
 .del {
-    background: rgba(180, 40, 40, 0.7);
+    background: color-mix(in srgb, var(--color-danger-muted) 70%, transparent);
 }
 /* «Уже принято» state — output_scene's final-output flag stays lit on the
    stage it points at, the overlay equivalent of the old button's primary
@@ -95,8 +95,8 @@
     left: 50%;
     transform: translateX(-50%);
     font-size: 10px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.5);
+    color: var(--color-text-on-media);
+    background: color-mix(in srgb, var(--color-scrim) 50%, transparent);
     padding: 1px 6px;
     border-radius: 8px;
     pointer-events: none;

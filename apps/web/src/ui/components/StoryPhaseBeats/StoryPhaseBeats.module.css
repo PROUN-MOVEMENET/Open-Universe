@@ -1,6 +1,6 @@
 .storyBeatWrapper {
     position: relative;
-    background: rgba(0, 0, 0, 0.35);
+    background: color-mix(in srgb, var(--color-scrim) 35%, transparent);
     border: 1px solid var(--color-border);
     border-radius: 4px;
     padding: 10px 8px;
@@ -14,7 +14,7 @@
     left: 16px;
     right: 16px;
     height: 2px;
-    background: rgba(241, 239, 232, 0.1);
+    background: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
     top: 12px;
     z-index: 1;
 }
@@ -42,7 +42,7 @@
     height: 8px;
     border-radius: 50%;
     background: var(--color-bg-card);
-    border: 2px solid rgba(241, 239, 232, 0.3);
+    border: 2px solid color-mix(in srgb, var(--color-text-primary) 30%, transparent);
     transition: all 0.2s;
     position: relative;
 }

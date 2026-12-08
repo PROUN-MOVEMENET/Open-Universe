@@ -17,5 +17,5 @@
 }
 
 .del:hover {
-    color: #e5484d;
+    color: var(--color-danger);
 }

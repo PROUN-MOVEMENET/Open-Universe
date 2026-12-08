@@ -1,5 +1,5 @@
 .timelineContainer {
-    background: rgba(27, 26, 22, 0.85);
+    background: color-mix(in srgb, var(--color-bg-secondary) 85%, transparent);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--color-border);
     padding: 12px 20px;
@@ -68,7 +68,7 @@
 .tabHeaderBtnActive {
     background: var(--color-bg-card);
     color: var(--color-text-primary);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--color-scrim) 15%, transparent);
 }
 
 .headerRight {
@@ -92,7 +92,7 @@
 .rulerContainer {
     position: relative;
     height: 16px;
-    border-bottom: 1px solid rgba(241, 239, 232, 0.08);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 8%, transparent);
     margin-bottom: 2px;
 }
 
@@ -101,7 +101,7 @@
     top: 6px;
     bottom: 0;
     width: 1px;
-    background: rgba(241, 239, 232, 0.4);
+    background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
 }
 
 .rulerTickMinor {
@@ -109,7 +109,7 @@
     top: 11px;
     bottom: 0;
     width: 1px;
-    background: rgba(241, 239, 232, 0.2);
+    background: color-mix(in srgb, var(--color-text-primary) 20%, transparent);
 }
 
 .tickLabel {
@@ -158,7 +158,7 @@
 }
 
 .tbBtnActive {
-    background: rgba(239, 159, 39, 0.15);
+    background: color-mix(in srgb, var(--color-bg-accent) 15%, transparent);
     color: var(--color-bg-accent);
     border-color: var(--color-bg-accent);
 }
@@ -209,7 +209,7 @@
 
 .tracksWrapper {
     position: relative;
-    background: rgba(20, 19, 16, 0.6);
+    background: color-mix(in srgb, var(--color-bg-inset) 60%, transparent);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     padding: 8px;
@@ -234,7 +234,7 @@
     box-sizing: border-box;
     background-size: cover;
     background-position: center;
-    border: 1.5px solid rgba(241, 239, 232, 0.15);
+    border: 1.5px solid color-mix(in srgb, var(--color-text-primary) 15%, transparent);
     transition:
         border-color 0.2s,
         box-shadow 0.2s;
@@ -250,7 +250,7 @@
 }
 
 .sceneCardActive {
-    box-shadow: 0 0 10px rgba(29, 158, 117, 0.5);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-node-scene) 50%, transparent);
 }
 
 .sceneCardDraggable {
@@ -292,12 +292,16 @@
 .cardOverlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.1) 100%);
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--color-scrim) 85%, transparent) 30%,
+        color-mix(in srgb, var(--color-scrim) 10%, transparent) 100%
+    );
     padding: 4px 8px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    color: #fff;
+    color: var(--color-text-on-media);
     pointer-events: none;
 }
 
@@ -320,9 +324,9 @@
     position: absolute;
     top: 4px;
     right: 4px;
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fff;
+    background: color-mix(in srgb, var(--color-scrim) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-highlight) 20%, transparent);
+    color: var(--color-text-on-media);
     border-radius: 4px;
     width: 20px;
     height: 20px;
@@ -342,7 +346,7 @@
 .camBtnActive {
     background: var(--color-bg-accent);
     border-color: var(--color-bg-accent);
-    color: #000;
+    color: var(--color-text-on-bright);
 }
 
 /* Scrubber Line */
@@ -378,7 +382,7 @@
 /* Tab 2: Synapses interactive network canvas styling */
 .canvasWrapper {
     position: relative;
-    background: rgba(20, 19, 16, 0.6);
+    background: color-mix(in srgb, var(--color-bg-inset) 60%, transparent);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     height: 116px;
@@ -406,7 +410,7 @@
     align-items: center;
     gap: 4px;
     border: 1px solid var(--color-border);
-    background: rgba(20, 19, 16, 0.7);
+    background: color-mix(in srgb, var(--color-bg-inset) 70%, transparent);
     color: var(--color-text-secondary);
     font-size: 9px;
     line-height: 1;
@@ -431,9 +435,9 @@
    Конфликт/Лор-тайн column lives here now; Эмоциональный тренд/Напряжение
    and Фаза сюжета/Ритм moved to the Output Scene node's "Арка" group. */
 .arcSettingsWrapper {
-    background: rgba(27, 26, 22, 0.45);
+    background: color-mix(in srgb, var(--color-bg-secondary) 45%, transparent);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(239, 159, 39, 0.15);
+    border: 1px solid color-mix(in srgb, var(--color-bg-accent) 15%, transparent);
     border-radius: var(--radius-md);
     padding: 10px 14px;
     height: 116px;
@@ -482,7 +486,7 @@
 
 /* Custom Conflict Grid layout */
 .conflictMatrixWrapper {
-    background: rgba(0, 0, 0, 0.35);
+    background: color-mix(in srgb, var(--color-scrim) 35%, transparent);
     border: 1px solid var(--color-border);
     border-radius: 4px;
     padding: 6px 10px;
@@ -537,15 +541,15 @@
 }
 
 .conflictBtnLeftActive {
-    background: #73c850 !important; /* Premium green from conflict screenshot */
-    color: #000 !important;
+    background: var(--color-success) !important;
+    color: var(--color-text-on-bright) !important;
     font-weight: 600;
 }
 
 .conflictRightCol {
     display: flex;
     flex-direction: column;
-    background: rgba(20, 19, 16, 0.4);
+    background: color-mix(in srgb, var(--color-bg-inset) 40%, transparent);
 }
 
 .conflictBtnRight {
@@ -575,7 +579,7 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    background: rgba(0, 0, 0, 0.25);
+    background: color-mix(in srgb, var(--color-scrim) 25%, transparent);
     border: 1px solid var(--color-border);
     border-radius: 4px;
     padding: 5px 10px;
@@ -614,8 +618,8 @@
 .loreBadgeActive {
     border-color: var(--color-bg-accent) !important;
     color: var(--color-text-primary) !important;
-    background: rgba(239, 159, 39, 0.08) !important;
-    box-shadow: 0 0 6px rgba(239, 159, 39, 0.15);
+    background: color-mix(in srgb, var(--color-bg-accent) 8%, transparent) !important;
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-bg-accent) 15%, transparent);
 }
 
 .loreBadge i {

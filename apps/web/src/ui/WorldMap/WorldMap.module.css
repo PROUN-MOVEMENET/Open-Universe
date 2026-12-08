@@ -107,7 +107,7 @@
     z-index: 1;
     font-size: 10px;
     color: var(--color-text-tertiary);
-    background: rgba(0, 0, 0, 0.35);
+    background: color-mix(in srgb, var(--color-scrim) 35%, transparent);
     padding: 2px 6px;
     border-radius: 4px;
     pointer-events: none;
@@ -144,8 +144,8 @@
     font-weight: 500;
     color: var(--color-text-primary);
     text-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.85),
-        0 0 6px rgba(0, 0, 0, 0.6);
+        0 1px 3px color-mix(in srgb, var(--color-scrim) 85%, transparent),
+        0 0 6px color-mix(in srgb, var(--color-scrim) 60%, transparent);
 }
 
 .characterMarker .markerLabel {
