@@ -1113,12 +1113,43 @@
           "user"
         ]
       },
+      "TimelineTrack": {
+        "type": "number",
+        "enum": [
+          1,
+          2
+        ],
+        "description": "Timeline track (1 when omitted on create)"
+      },
       "CreateSceneDto": {
         "type": "object",
         "properties": {
           "title": {
             "type": "string",
             "example": "Сцена 1"
+          },
+          "coverRef": {
+            "type": "string",
+            "nullable": true,
+            "description": "Media ref (s3:<uuid>) of the scene cover; null clears it"
+          },
+          "timelineStart": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Clip start on the film timeline, seconds (0 when omitted on create)"
+          },
+          "timelineDuration": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Clip duration on the film timeline, seconds (5 when omitted on create)"
+          },
+          "timelineTrack": {
+            "description": "Timeline track (1 when omitted on create)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimelineTrack"
+              }
+            ]
           },
           "graph": {
             "type": "object",
@@ -1138,6 +1169,17 @@
       "SceneDto": {
         "type": "object",
         "properties": {
+          "coverRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "timelineTrack": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimelineTrack"
+              }
+            ]
+          },
           "graph": {
             "type": "object",
             "additionalProperties": true,
@@ -1153,6 +1195,12 @@
           "title": {
             "type": "string"
           },
+          "timelineStart": {
+            "type": "number"
+          },
+          "timelineDuration": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -1163,10 +1211,14 @@
           }
         },
         "required": [
+          "coverRef",
+          "timelineTrack",
           "graph",
           "id",
           "ownerId",
           "title",
+          "timelineStart",
+          "timelineDuration",
           "createdAt",
           "updatedAt"
         ]
@@ -1177,6 +1229,29 @@
           "title": {
             "type": "string",
             "example": "Сцена 1"
+          },
+          "coverRef": {
+            "type": "string",
+            "nullable": true,
+            "description": "Media ref (s3:<uuid>) of the scene cover; null clears it"
+          },
+          "timelineStart": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Clip start on the film timeline, seconds (0 when omitted on create)"
+          },
+          "timelineDuration": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Clip duration on the film timeline, seconds (5 when omitted on create)"
+          },
+          "timelineTrack": {
+            "description": "Timeline track (1 when omitted on create)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimelineTrack"
+              }
+            ]
           },
           "graph": {
             "type": "object",

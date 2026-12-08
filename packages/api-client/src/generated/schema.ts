@@ -454,9 +454,22 @@ export interface components {
         MeResponseDto: {
             user: components["schemas"]["AuthUserDto"];
         };
+        /**
+         * @description Timeline track (1 when omitted on create)
+         * @enum {number}
+         */
+        TimelineTrack: 1 | 2;
         CreateSceneDto: {
             /** @example Сцена 1 */
             title: string;
+            /** @description Media ref (s3:<uuid>) of the scene cover; null clears it */
+            coverRef?: string | null;
+            /** @description Clip start on the film timeline, seconds (0 when omitted on create) */
+            timelineStart?: number;
+            /** @description Clip duration on the film timeline, seconds (5 when omitted on create) */
+            timelineDuration?: number;
+            /** @description Timeline track (1 when omitted on create) */
+            timelineTrack?: components["schemas"]["TimelineTrack"];
             /** @description Verbatim frontend scene graph shape ({ nodes, edges }) - see GraphContext.tsx */
             graph?: {
                 [key: string]: unknown;
@@ -468,6 +481,8 @@ export interface components {
             ownerId?: string;
         };
         SceneDto: {
+            coverRef: string | null;
+            timelineTrack: components["schemas"]["TimelineTrack"];
             /** @description Verbatim frontend scene graph shape ({ nodes, edges }) - see GraphContext.tsx */
             graph: {
                 [key: string]: unknown;
@@ -475,6 +490,8 @@ export interface components {
             id: string;
             ownerId: string | null;
             title: string;
+            timelineStart: number;
+            timelineDuration: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -483,6 +500,14 @@ export interface components {
         UpdateSceneDto: {
             /** @example Сцена 1 */
             title?: string;
+            /** @description Media ref (s3:<uuid>) of the scene cover; null clears it */
+            coverRef?: string | null;
+            /** @description Clip start on the film timeline, seconds (0 when omitted on create) */
+            timelineStart?: number;
+            /** @description Clip duration on the film timeline, seconds (5 when omitted on create) */
+            timelineDuration?: number;
+            /** @description Timeline track (1 when omitted on create) */
+            timelineTrack?: components["schemas"]["TimelineTrack"];
             /** @description Verbatim frontend scene graph shape ({ nodes, edges }) - see GraphContext.tsx */
             graph?: {
                 [key: string]: unknown;
