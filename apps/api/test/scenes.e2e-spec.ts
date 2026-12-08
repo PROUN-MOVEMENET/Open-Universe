@@ -8,6 +8,10 @@ interface SceneResponse {
   id: string;
   ownerId: string | null;
   title: string;
+  coverRef: string | null;
+  timelineStart: number;
+  timelineDuration: number;
+  timelineTrack: number;
   graph: { nodes: unknown[]; edges: unknown[] };
 }
 
@@ -41,6 +45,10 @@ describe('ScenesController (e2e)', () => {
     expect(body).toMatchObject({
       title: 'e2e test scene',
       ownerId: null,
+      coverRef: null,
+      timelineStart: 0,
+      timelineDuration: 5,
+      timelineTrack: 1,
       graph: { nodes: [], edges: [] },
     });
     expect(body.id).toEqual(expect.any(String));
@@ -68,6 +76,45 @@ describe('ScenesController (e2e)', () => {
       .expect(200);
     const body = res.body as SceneResponse;
     expect(body.graph.nodes).toHaveLength(1);
+  });
+
+  it('PATCH /scenes/:id saves title, cover and timeline placement', async () => {
+    const res = await request(app.getHttpServer())
+      .patch(`/scenes/${createdId}`)
+      .send({
+        title: 'renamed',
+        coverRef: 's3:cover',
+        timelineStart: 12.5,
+        timelineDuration: 8,
+        timelineTrack: 2,
+      })
+      .expect(200);
+    expect(res.body as SceneResponse).toMatchObject({
+      title: 'renamed',
+      coverRef: 's3:cover',
+      timelineStart: 12.5,
+      timelineDuration: 8,
+      timelineTrack: 2,
+    });
+  });
+
+  it('PATCH /scenes/:id clears the cover with null', async () => {
+    const res = await request(app.getHttpServer())
+      .patch(`/scenes/${createdId}`)
+      .send({ coverRef: null })
+      .expect(200);
+    expect((res.body as SceneResponse).coverRef).toBeNull();
+  });
+
+  it('PATCH /scenes/:id rejects an unknown track and a non-positive duration', async () => {
+    await request(app.getHttpServer())
+      .patch(`/scenes/${createdId}`)
+      .send({ timelineTrack: 3 })
+      .expect(400);
+    await request(app.getHttpServer())
+      .patch(`/scenes/${createdId}`)
+      .send({ timelineDuration: 0 })
+      .expect(400);
   });
 
   it('GET /scenes/:id 404s for a nonexistent id', async () => {

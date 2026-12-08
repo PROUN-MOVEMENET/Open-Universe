@@ -15,6 +15,10 @@ export class ScenesService {
   create(dto: CreateSceneDto): Promise<Scene> {
     const scene = this.scenes.create({
       title: dto.title,
+      coverRef: dto.coverRef ?? null,
+      timelineStart: dto.timelineStart,
+      timelineDuration: dto.timelineDuration,
+      timelineTrack: dto.timelineTrack,
       graph: dto.graph ?? { nodes: [], edges: [] },
       ownerId: dto.ownerId ?? null,
     });
