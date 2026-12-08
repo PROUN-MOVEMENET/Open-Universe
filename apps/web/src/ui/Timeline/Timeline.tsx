@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState } from "react";
 import cn from "classnames";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { usePlayerContext } from "@/store/hooks/usePlayerContext.ts";
@@ -8,25 +8,26 @@ import { SynapsesCanvas } from "@/ui/Timeline/SynapsesCanvas/SynapsesCanvas.tsx"
 import { SceneArcSettings } from "@/ui/Timeline/SceneArcSettings/SceneArcSettings.tsx";
 import { DurationEditor } from "@/ui/Timeline/DurationEditor/DurationEditor.tsx";
 import { Popover } from "@/ui/components/Popover/Popover.tsx";
+import { useTimelineTransport } from "@/ui/Timeline/hooks/useTimelineTransport.ts";
+import { useTimelineMontage } from "@/ui/Timeline/hooks/useTimelineMontage.ts";
 import styles from "@/ui/Timeline/Timeline.module.css";
 
 export function Timeline() {
     const {
-        scenes: baseScenes,
+        scenes,
         createScene,
         activeSceneId,
-        setActiveSceneId,
         showMontageMonitor,
         setShowMontageMonitor,
         showMiniMap,
         setShowMiniMap,
         showWorldMap,
         setShowWorldMap,
-        totalDuration,
-        setTotalDuration,
     } = useGraphContext();
 
     const {
+        totalDuration,
+        setTotalDuration,
         currentTime,
         setCurrentTime,
         isPlaying,
@@ -41,7 +42,6 @@ export function Timeline() {
         isMuted,
         setIsMuted,
         toggleMute,
-        uniqueStarts,
         packedStarts,
         totalPackedDuration,
         editorFollowsPlayback,
@@ -51,50 +51,9 @@ export function Timeline() {
     // Tab State
     const [activeTab, setActiveTab] = useState<"scenes" | "synapses" | "settings">("scenes");
 
-    const [isAutoMontage, setIsAutoMontage] = useState<boolean>(false);
-
-    // Camera toggle state — ephemeral per-session UI state, not a node param.
-    // Untouched scenes (including newly added ones) default to camera-active.
-    const [activeCameras, setActiveCameras] = useState<Record<string, boolean>>({});
-
-    // Derive scenes list with active-camera state applied
-    const scenes = useMemo(
-        () =>
-            baseScenes.map((s) => ({
-                ...s,
-                cameraActive: activeCameras[s.id] ?? true,
-            })),
-        [baseScenes, activeCameras],
-    );
-
-    // Next/Prev scene jumps
-    const jumpScene = (forward = true) => {
-        const starts = uniqueStarts;
-        if (forward) {
-            const nextStart = starts.find((st) =>
-                collapseEmptySpace ? packedStarts[st] > currentTime : st > currentTime,
-            );
-            if (nextStart !== undefined) {
-                const nextId = scenes.find((s) => s.start === nextStart)?.id;
-                if (nextId) setActiveSceneId(nextId);
-                setCurrentTime(collapseEmptySpace ? packedStarts[nextStart] : nextStart);
-            } else {
-                setCurrentTime(collapseEmptySpace ? totalPackedDuration : totalDuration);
-            }
-        } else {
-            const prevStarts = [...starts].reverse();
-            const prevStart = prevStarts.find((st) =>
-                collapseEmptySpace ? packedStarts[st] < currentTime - 1 : st < currentTime - 1,
-            );
-            if (prevStart !== undefined) {
-                const prevId = scenes.find((s) => s.start === prevStart)?.id;
-                if (prevId) setActiveSceneId(prevId);
-                setCurrentTime(collapseEmptySpace ? packedStarts[prevStart] : prevStart);
-            } else {
-                setCurrentTime(0);
-            }
-        }
-    };
+    const { jumpScene, maxTime } = useTimelineTransport();
+    const { isAutoMontage, toggleAutoMontage, isCameraActive, toggleCamera } =
+        useTimelineMontage(scenes);
 
     const volumeIconClass =
         isMuted || volume === 0
@@ -102,32 +61,6 @@ export function Timeline() {
             : volume > 50
               ? "ti ti-volume"
               : "ti ti-volume-2";
-
-    // Toggle camera active for parallel scenes
-    const toggleCamera = (sceneId: string, e: React.MouseEvent) => {
-        e.stopPropagation();
-        const targetScene = scenes.find((s) => s.id === sceneId);
-        if (!targetScene) return;
-
-        setActiveCameras((prev) => {
-            const next = { ...prev };
-            const newActive = !prev[sceneId];
-            next[sceneId] = newActive;
-
-            // If not in auto-montage and we are activating, deactivate other parallel scenes
-            if (!isAutoMontage && newActive) {
-                scenes.forEach((s) => {
-                    if (s.start === targetScene.start && s.id !== sceneId) {
-                        next[s.id] = false;
-                    }
-                });
-            }
-            return next;
-        });
-    };
-
-    // Calculate current scrubber position percentage
-    const maxTime = collapseEmptySpace ? totalPackedDuration : totalDuration;
 
     if (scenes.length === 0) {
         return (
@@ -205,6 +138,7 @@ export function Timeline() {
                         totalDuration={totalDuration}
                         totalPackedDuration={totalPackedDuration}
                         packedStarts={packedStarts}
+                        isCameraActive={isCameraActive}
                         onToggleCamera={toggleCamera}
                     />
                 )}
@@ -319,7 +253,7 @@ export function Timeline() {
 
                 <button
                     className={cn(styles.tbBtn, isAutoMontage && styles.tbBtnActive)}
-                    onClick={() => setIsAutoMontage(!isAutoMontage)}
+                    onClick={toggleAutoMontage}
                     title="Автоматический монтаж при параллельных сценах">
                     <i className="ti ti-git-fork" />
                     <span>Автомонтаж</span>

@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
-import { findSceneAtTime } from "@/ui/Timeline/timelineUtils.ts";
+import { useToastContext } from "@/store/hooks/useToastContext.ts";
+import { findSceneAtTime, packStarts } from "@/core/timeline.ts";
+import { readRaw, writeRaw } from "@/utils/browserStorage.ts";
 import { PlayerContext } from "@/store/hooks/usePlayerContext.ts";
 
 const SPEED_LIST = [0.5, 1.0, 1.5, 2.0];
+const TIMELINE_DURATION_KEY = "hv_timeline_duration";
+const DEFAULT_TOTAL_DURATION = 60; // 01:00 in seconds
+
+function loadStoredTotalDuration(): number {
+    const raw = readRaw(TIMELINE_DURATION_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_TOTAL_DURATION;
+}
 
 export interface PlayerCtx {
+    // Film length in seconds — the timeline's ruler range and where playback
+    // stops. Kept in localStorage until projects exist (see DECISIONS.md,
+    // "Таймлайн владеет размещением сцен").
+    totalDuration: number;
+    setTotalDuration: (seconds: number) => void;
+
     currentTime: number;
     setCurrentTime: (t: number) => void;
     isPlaying: boolean;
@@ -45,7 +61,25 @@ export interface PlayerCtx {
 }
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
-    const { scenes, totalDuration, activeSceneId, setActiveSceneId } = useGraphContext();
+    const { scenes, activeSceneId, setActiveSceneId } = useGraphContext();
+    const { showToast } = useToastContext();
+
+    const [totalDuration, setTotalDurationState] = useState<number>(DEFAULT_TOTAL_DURATION);
+    // SSR-safe default above; the stored value is read once mounted.
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setTotalDurationState(loadStoredTotalDuration());
+    }, []);
+    const setTotalDuration = useCallback(
+        (seconds: number) => {
+            const clamped = Math.max(1, Math.round(seconds));
+            setTotalDurationState(clamped);
+            writeRaw(TIMELINE_DURATION_KEY, String(clamped), () =>
+                showToast("Не удалось сохранить длительность фильма (превышен лимит хранилища)"),
+            );
+        },
+        [showToast],
+    );
 
     const [currentTime, setCurrentTime] = useState<number>(0);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -55,21 +89,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const [volume, setVolume] = useState<number>(80); // 0 to 100
     const [isMuted, setIsMuted] = useState<boolean>(false);
 
-    const { uniqueStarts, packedStarts, totalPackedDuration } = useMemo(() => {
-        const uniqueStarts = Array.from(new Set(scenes.map((s) => s.start))).sort((a, b) => a - b);
-        const startDurations = uniqueStarts.map((start) => {
-            const activeScenesAtStart = scenes.filter((s) => s.start === start);
-            return Math.max(...activeScenesAtStart.map((s) => s.duration), 0);
-        });
-
-        const packedStarts: Record<number, number> = {};
-        let currentPackedTime = 0;
-        for (let i = 0; i < uniqueStarts.length; i++) {
-            packedStarts[uniqueStarts[i]] = currentPackedTime;
-            currentPackedTime += startDurations[i];
-        }
-        return { uniqueStarts, packedStarts, totalPackedDuration: currentPackedTime };
-    }, [scenes]);
+    const { uniqueStarts, packedStarts, totalPackedDuration } = useMemo(
+        () => packStarts(scenes),
+        [scenes],
+    );
 
     // Playback timer loop
     useEffect(() => {
@@ -150,6 +173,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }, [editorFollowsPlayback, isPlaying, playingSceneId, activeSceneId, setActiveSceneId]);
 
     const ctx: PlayerCtx = {
+        totalDuration,
+        setTotalDuration,
         currentTime,
         setCurrentTime,
         isPlaying,

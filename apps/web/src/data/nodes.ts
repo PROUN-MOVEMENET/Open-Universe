@@ -229,12 +229,9 @@ export const NODE_TEMPLATES = {
         // (see OutputParams.tsx).
         inputs: [],
         outputs: [],
+        // Title, cover and timeline placement are not params — they're the
+        // scene row's own columns (see core/timeline.ts).
         params: {
-            title: "",
-            start: 0,
-            duration: 5,
-            track: 1,
-            coverUrl: "",
             activeOutput: "video",
             // "llm" runs a text-model pass over the connected entities' JSON
             // to write a natural-language prompt; "raw" sends their

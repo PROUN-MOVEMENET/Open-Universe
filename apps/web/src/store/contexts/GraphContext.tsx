@@ -21,10 +21,9 @@ import {
 } from "@/data/nodes.ts";
 import { ENTITY_PARAM_DEFAULTS } from "@/schemas/entities/schemas.ts";
 import { GEMINI_PARAM_DEFAULTS } from "@/schemas/gemini/schemas.ts";
-import type { NodeParams, NodeRef, Port, TimelineScene } from "@/types.ts";
+import type { NodeParams, NodeRef, Port, SceneMeta, TimelineScene } from "@/types.ts";
 import type { NodeType } from "@hayverse/shared";
 import type { Scene } from "@hayverse/api-client";
-import type { SceneOutput } from "@/core/graph.ts";
 import { useToastContext } from "@/store/hooks/useToastContext.ts";
 import { useUserContext } from "@/store/hooks/useUserContext.ts";
 import { readRaw, removeKey, writeRaw } from "@/utils/browserStorage.ts";
@@ -35,11 +34,17 @@ import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
 import { useGraphExecution } from "@/store/hooks/useGraphExecution.ts";
 import { useGraphHistory } from "@/store/hooks/useGraphHistory.ts";
 import { GraphContext } from "@/store/hooks/useGraphContext.ts";
+import { useSceneMetas } from "@/store/hooks/useSceneMetas.ts";
+import {
+    deriveTimelineScenes,
+    loadSceneRow,
+    nextSceneStart,
+    sceneMetaFromRow,
+    sceneMetaToRow,
+} from "@/core/timeline.ts";
 
 const ACTIVE_SCENE_KEY = "hv_active_scene_id";
-const TIMELINE_DURATION_KEY = "hv_timeline_duration";
 const SHOW_MONTAGE_MONITOR_KEY = "hv_show_montage_monitor";
-const DEFAULT_TOTAL_DURATION = 60; // 01:00 in seconds
 const MAX_REFERENCE_IMAGES = 14; // Nano Banana's own API limit
 const MAX_ENTITY_INPUTS = 20; // output_scene's own dynamic entity-pin cap, across all kinds
 // Pure view-state data flags (setNodeField) — no content/semantic meaning,
@@ -58,12 +63,6 @@ function withPhotoOutputs(nodeId: string, outputs: Port[], photos: EntityPhoto[]
 }
 
 export type SceneGraphs = Record<string, { nodes: Node<NodeParams>[]; edges: Edge[] }>;
-
-function loadStoredTotalDuration(): number {
-    const raw = readRaw(TIMELINE_DURATION_KEY);
-    const parsed = raw ? Number(raw) : NaN;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_TOTAL_DURATION;
-}
 
 // Params from the node template, deep-cloned, with overrides on top. Entity
 // types (character/location/... — see EntityParams/schemas.ts) and the 6
@@ -206,8 +205,9 @@ function withTemplateDefaults(graph: { nodes: Node<NodeParams>[]; edges: Edge[] 
 // Takes no scene id: the backend assigns that once the scene is created (see
 // loadInitialGraphState/createScene), so the output node gets its own
 // internal random id instead — nothing keys off that literal string beyond
-// this one graph (deriveScenes/cascade-delete match on nodeType, not id).
-function createEmptySceneGraph(overrides: { title?: string; start?: number } = {}): {
+// this one graph (cascade-delete matches on nodeType, not id). Title and
+// timeline placement aren't node params — they go on the scene row.
+function createEmptySceneGraph(): {
     nodes: Node<NodeParams>[];
     edges: Edge[];
 } {
@@ -225,7 +225,7 @@ function createEmptySceneGraph(overrides: { title?: string; start?: number } = {
                 color: "var(--color-node-scene)",
                 inputs: [],
                 outputs: [],
-                params: templateParams("output_scene", overrides),
+                params: templateParams("output_scene"),
             },
         },
     ];
@@ -233,42 +233,40 @@ function createEmptySceneGraph(overrides: { title?: string; start?: number } = {
     return { nodes, edges: [] };
 }
 
-// Builds the Timeline's scene list straight from each scene's `output_scene`
-// node params — a scene with no such node (deleted, or never had one) simply
-// doesn't count. Sorted by `start`; `num` is a display label, not stored.
-function deriveScenes(graphs: SceneGraphs): TimelineScene[] {
-    const list: Omit<TimelineScene, "num">[] = [];
-    for (const [sceneId, graph] of Object.entries(graphs)) {
-        const outNode = graph.nodes.find((n) => n.data?.nodeType === "output_scene");
-        if (!outNode) continue;
-        const p = outNode.data.params as Record<string, unknown>;
-        list.push({
-            id: sceneId,
-            title: (p.title as string) ?? "",
-            start: (p.start as number) ?? 0,
-            duration: (p.duration as number) ?? 0,
-            track: (p.track as number) === 2 ? 2 : 1,
-            coverUrl: (p.coverUrl as string) ?? "",
-            cameraActive: true,
-        });
-    }
-    list.sort((a, b) => a.start - b.start);
-    return list.map((s, i) => ({ ...s, num: String(i + 1).padStart(2, "0") }));
+interface LoadedScenes {
+    sceneGraphs: SceneGraphs;
+    sceneMetas: Record<string, SceneMeta>;
+    // Scenes whose graph still carried title/placement as output_scene
+    // params (see core/timeline.ts's loadSceneRow) — persisted once on mount.
+    migratedSceneIds: string[];
 }
 
-interface InitialGraphState {
+interface InitialGraphState extends LoadedScenes {
     activeSceneId: string;
-    sceneGraphs: SceneGraphs;
     nodes: Node<NodeParams>[];
     edges: Edge[];
 }
 
-function sceneGraphsFrom(scenes: Scene[]): SceneGraphs {
-    const graphs: SceneGraphs = {};
+function loadScenes(scenes: Scene[]): LoadedScenes {
+    const loaded: LoadedScenes = { sceneGraphs: {}, sceneMetas: {}, migratedSceneIds: [] };
     for (const scene of scenes) {
-        graphs[scene.id] = scene.graph as { nodes: Node<NodeParams>[]; edges: Edge[] };
+        const { meta, graph, migrated } = loadSceneRow(scene);
+        loaded.sceneGraphs[scene.id] = graph;
+        loaded.sceneMetas[scene.id] = meta;
+        if (migrated) loaded.migratedSceneIds.push(scene.id);
     }
-    return graphs;
+    return loaded;
+}
+
+// Writes a migrated scene's metadata onto its row and its stripped graph
+// back, so the legacy params are gone for good. Fire-and-forget, like every
+// other background save here.
+function persistMigratedScenes(loaded: LoadedScenes, showToast: (msg: string) => void) {
+    for (const id of loaded.migratedSceneIds) {
+        hayverseApiClient.scenes
+            .update(id, { ...sceneMetaToRow(loaded.sceneMetas[id]), graph: loaded.sceneGraphs[id] })
+            .catch(() => showToast("Не удалось обновить сцену на сервере"));
+    }
 }
 
 function resolveActiveSceneId(sceneGraphs: SceneGraphs, fallback: string): string {
@@ -298,10 +296,13 @@ function resolveActiveSceneId(sceneGraphs: SceneGraphs, fallback: string): strin
 // below handles both of those the same way it always has.
 function seedFromPrefetched(prefetched: Scene[] | null): InitialGraphState | null {
     if (!prefetched || prefetched.length === 0) return null;
-    const sceneGraphs = sceneGraphsFrom(prefetched);
+    const loaded = loadScenes(prefetched);
     const activeSceneId = prefetched[0].id;
-    const activeGraph = sceneGraphs[activeSceneId];
-    return { activeSceneId, sceneGraphs, ...withTemplateDefaults(activeGraph) };
+    return {
+        activeSceneId,
+        ...loaded,
+        ...withTemplateDefaults(loaded.sceneGraphs[activeSceneId]),
+    };
 }
 
 // Loads every scene from the backend (source of truth — see DECISIONS.md's
@@ -315,15 +316,18 @@ async function loadInitialGraphState(): Promise<InitialGraphState> {
         scenes = [
             await hayverseApiClient.scenes.create({
                 title: "Сцена 1",
-                graph: createEmptySceneGraph({ title: "Сцена 1" }),
+                graph: createEmptySceneGraph(),
             }),
         ];
     }
 
-    const sceneGraphs = sceneGraphsFrom(scenes);
-    const activeSceneId = resolveActiveSceneId(sceneGraphs, scenes[0].id);
-    const activeGraph = sceneGraphs[activeSceneId];
-    return { activeSceneId, sceneGraphs, ...withTemplateDefaults(activeGraph) };
+    const loaded = loadScenes(scenes);
+    const activeSceneId = resolveActiveSceneId(loaded.sceneGraphs, scenes[0].id);
+    return {
+        activeSceneId,
+        ...loaded,
+        ...withTemplateDefaults(loaded.sceneGraphs[activeSceneId]),
+    };
 }
 
 function findPort(
@@ -341,7 +345,6 @@ export interface GraphCtx {
     nodes: Node<NodeParams>[];
     edges: Edge[];
     resolved: Record<string, unknown>;
-    sceneOutputs: Record<string, SceneOutput>;
     allSceneGraphs: SceneGraphs;
     onNodesChange: OnNodesChange;
     onEdgesChange: OnEdgesChange;
@@ -382,7 +385,11 @@ export interface GraphCtx {
     activeSceneId: string | null;
     setActiveSceneId: (id: string) => void;
 
+    // Every scene's title/cover/timeline placement, sorted by start — read
+    // from the scene rows, not the graphs. `updateScene` edits any scene,
+    // open in the editor or not.
     scenes: TimelineScene[];
+    updateScene: (sceneId: string, patch: Partial<SceneMeta>) => void;
     createScene: () => void;
 
     showMontageMonitor: boolean;
@@ -396,9 +403,6 @@ export interface GraphCtx {
 
     showTimeline: boolean;
     setShowTimeline: (v: boolean) => void;
-
-    totalDuration: number;
-    setTotalDuration: (seconds: number) => void;
 }
 
 export function GraphProvider({
@@ -418,6 +422,10 @@ export function GraphProvider({
         seed?.activeSceneId ?? null,
     );
     const [sceneGraphs, setSceneGraphs] = useState<SceneGraphs>(seed?.sceneGraphs ?? {});
+    const { sceneMetas, setSceneMetas, updateScene, putSceneMeta, removeSceneMeta } = useSceneMetas(
+        seed?.sceneMetas ?? {},
+        showToast,
+    );
     const [nodes, setNodes] = useState<Node<NodeParams>[]>(seed?.nodes ?? []);
     const [edges, setEdges] = useState<Edge[]>(seed?.edges ?? []);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -439,18 +447,6 @@ export function GraphProvider({
     const [showWorldMap, setShowWorldMap] = useState<boolean>(false);
     const [worldMapFullscreen, setWorldMapFullscreen] = useState<boolean>(false);
     const [showTimeline, setShowTimeline] = useState<boolean>(true);
-
-    const [totalDuration, setTotalDurationState] = useState<number>(DEFAULT_TOTAL_DURATION);
-    const setTotalDuration = useCallback(
-        (seconds: number) => {
-            const clamped = Math.max(1, Math.round(seconds));
-            setTotalDurationState(clamped);
-            writeRaw(TIMELINE_DURATION_KEY, String(clamped), () =>
-                showToast("Не удалось сохранить длительность фильма (превышен лимит хранилища)"),
-            );
-        },
-        [showToast],
-    );
 
     // Loads a scene's graph into the live editor state (or clears the canvas
     // when `nextId` is null, i.e. no scenes remain).
@@ -490,8 +486,6 @@ export function GraphProvider({
         // unreadable at render time on the server; this is the documented
         // valid case for the rule.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setTotalDurationState(loadStoredTotalDuration());
-
         setShowMontageMonitorState(readRaw(SHOW_MONTAGE_MONITOR_KEY) === "true");
 
         const stripSceneParam = () => {
@@ -503,6 +497,7 @@ export function GraphProvider({
         };
 
         if (seed) {
+            persistMigratedScenes(seed, showToast);
             const resolved = resolveActiveSceneId(seed.sceneGraphs, seed.activeSceneId);
             if (resolved !== seed.activeSceneId) loadSceneIntoState(resolved, seed.sceneGraphs);
             stripSceneParam();
@@ -516,6 +511,8 @@ export function GraphProvider({
 
                 setActiveSceneIdState(initial.activeSceneId);
                 setSceneGraphs(initial.sceneGraphs);
+                setSceneMetas(initial.sceneMetas);
+                persistMigratedScenes(initial, showToast);
                 setNodes(initial.nodes);
                 setEdges(initial.edges);
                 stripSceneParam();
@@ -646,19 +643,16 @@ export function GraphProvider({
         };
     }, [nodes, edges, activeSceneId, showToast]);
 
-    // ── Scene list (derived from each scene's output_scene node) ────────────────
+    // ── Scene list ──────────────────────────────────────────────────────────────
 
-    // Merges the *live*, not-yet-debounce-saved active scene on top of the
-    // saved snapshot of every other scene, so editing a scene's params (title,
-    // start, cover...) updates the Timeline immediately.
-    const mergedGraphsForDerivation = useMemo(
+    // Every scene's graph with the *live*, not-yet-debounce-saved active scene
+    // merged on top of the saved snapshot of the others, so readers across
+    // scenes (synapses, the monitor's renders) see edits immediately.
+    const mergedSceneGraphs = useMemo(
         () => (activeSceneId ? { ...sceneGraphs, [activeSceneId]: { nodes, edges } } : sceneGraphs),
         [sceneGraphs, activeSceneId, nodes, edges],
     );
-    const scenes = useMemo(
-        () => deriveScenes(mergedGraphsForDerivation),
-        [mergedGraphsForDerivation],
-    );
+    const scenes = useMemo(() => deriveTimelineScenes(sceneMetas), [sceneMetas]);
 
     // Cascade-delete: if the active scene's `output_scene` node disappears —
     // whether via the NodeCard menu's `deleteNode` or React Flow's built-in
@@ -684,26 +678,30 @@ export function GraphProvider({
             const updated = { ...sceneGraphs };
             delete updated[deletedId];
             setSceneGraphs(updated);
+            removeSceneMeta(deletedId);
             history.garbageCollectScene(deletedId);
             hayverseApiClient.scenes
                 .remove(deletedId)
                 .catch(() => showToast("Не удалось удалить сцену на сервере"));
-            const remaining = deriveScenes(updated); // sorted by start ascending
-            loadSceneIntoState(remaining[0]?.id ?? null, updated);
+            // `scenes` is sorted by start ascending — the earliest other one.
+            const next = scenes.find((sc) => sc.id !== deletedId);
+            loadSceneIntoState(next?.id ?? null, updated);
         }
         prevHadOutputRef.current = hasOutputNow;
-    }, [nodes, activeSceneId, sceneGraphs, showToast, loadSceneIntoState, history]);
+    }, [
+        nodes,
+        activeSceneId,
+        sceneGraphs,
+        scenes,
+        showToast,
+        loadSceneIntoState,
+        history,
+        removeSceneMeta,
+    ]);
 
     const createScene = useCallback(() => {
-        // New scenes always default to track 1 — chain after track 1's last scene
-        // specifically, not the global end across both tracks, so consecutive
-        // adds never accidentally overlap a scene sitting on track 2.
-        const track1Scenes = scenes.filter((s) => s.track === 1);
-        const start = track1Scenes.length
-            ? Math.max(...track1Scenes.map((s) => s.start + s.duration))
-            : 0;
         const title = `Сцена ${scenes.length + 1}`;
-        const newGraph = createEmptySceneGraph({ title, start });
+        const newGraph = createEmptySceneGraph();
 
         if (activeSceneId) {
             hayverseApiClient.scenes
@@ -712,8 +710,9 @@ export function GraphProvider({
         }
 
         hayverseApiClient.scenes
-            .create({ title, graph: newGraph })
+            .create({ title, timelineStart: nextSceneStart(scenes), graph: newGraph })
             .then((created) => {
+                putSceneMeta(created.id, sceneMetaFromRow(created));
                 const updated = {
                     ...sceneGraphs,
                     ...(activeSceneId ? { [activeSceneId]: { nodes, edges } } : {}),
@@ -723,7 +722,16 @@ export function GraphProvider({
                 loadSceneIntoState(created.id, updated);
             })
             .catch(() => showToast("Не удалось создать сцену на сервере"));
-    }, [activeSceneId, nodes, edges, sceneGraphs, scenes, showToast, loadSceneIntoState]);
+    }, [
+        activeSceneId,
+        nodes,
+        edges,
+        sceneGraphs,
+        scenes,
+        showToast,
+        loadSceneIntoState,
+        putSceneMeta,
+    ]);
 
     // ── Graph actions ───────────────────────────────────────────────────────────
 
@@ -834,12 +842,13 @@ export function GraphProvider({
                 delete next[sceneId];
                 return next;
             });
+            removeSceneMeta(sceneId);
             history.garbageCollectScene(sceneId);
             hayverseApiClient.scenes
                 .remove(sceneId)
                 .catch(() => showToast("Не удалось удалить сцену на сервере"));
         },
-        [activeSceneId, nodes, deleteNode, history, showToast],
+        [activeSceneId, nodes, deleteNode, history, showToast, removeSceneMeta],
     );
 
     const renameNode = useCallback(
@@ -1041,7 +1050,6 @@ export function GraphProvider({
         nodes,
         edges,
         setNodes,
-        activeSceneId,
         showToast,
         pinterestConnected: pinterestStatus?.connected ?? false,
     });
@@ -1052,7 +1060,7 @@ export function GraphProvider({
         nodes,
         edges,
         ...graphExecution,
-        allSceneGraphs: mergedGraphsForDerivation,
+        allSceneGraphs: mergedSceneGraphs,
         onNodesChange,
         onEdgesChange,
         onConnect,
@@ -1079,6 +1087,7 @@ export function GraphProvider({
         activeSceneId,
         setActiveSceneId,
         scenes,
+        updateScene,
         createScene,
         showMontageMonitor,
         setShowMontageMonitor,
@@ -1088,8 +1097,6 @@ export function GraphProvider({
         setWorldMapFullscreen,
         showTimeline,
         setShowTimeline,
-        totalDuration,
-        setTotalDuration,
     };
 
     return <GraphContext.Provider value={ctx}>{children}</GraphContext.Provider>;

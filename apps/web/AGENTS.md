@@ -208,6 +208,9 @@ Params нод разложены по группам: `params/entity/`, `params/
 | Поиск/фильтр по категориям, стрелки/Enter/Escape, позиция попапа | `useNodeBrowser` (`NodeBrowser/hooks/`)                                  |
 | Перетаскивание окна монитора за шапку                            | `useMonitorDrag` (`MontageMonitor/hooks/`)                               |
 | Медиа сцены под плейхедом и синхронизация `<video>` с таймлайном | `useMonitorPlayback` (`MontageMonitor/hooks/`)                           |
+| Кнопки «пред./след. сцена» таймлайна, конец шкалы                | `useTimelineTransport` (`Timeline/hooks/`)                               |
+| Камера параллельных сцен, «Автомонтаж»                           | `useTimelineMontage` (`Timeline/hooks/`)                                 |
+| Поля названия/начала/длительности/дорожки/обложки сцены в ноде   | `useSceneTimelineFields` (`NodeCard/hooks/`)                             |
 | Формы регистрации / входа                                        | `useSignupForm` / `useLoginForm` (`Modals/hooks/`)                       |
 | Подключение/отключение Pinterest (OAuth-попап, postMessage)      | `usePinterestIntegration` (`Modals/hooks/`)                              |
 
@@ -238,7 +241,8 @@ Params нод разложены по группам: `params/entity/`, `params/
 | Открыть/закрыть модалку                                                      | `useModalContext()` → `openModal(type)`; типы — `ModalType` в `@hayverse/shared`    |
 | Показать уведомление                                                         | `useToastContext()` → `showToast(msg)`                                              |
 | Нарративные настройки сцены                                                  | `useNarrativeContext()`                                                             |
-| Плеер/таймлайн                                                               | `usePlayerContext()`                                                                |
+| Плеер: плейхед, скорость, громкость, длительность фильма                     | `usePlayerContext()`                                                                |
+| Сцены на таймлайне (название, обложка, начало/длительность/дорожка)          | `useGraphContext()` → `scenes`, `updateScene(sceneId, patch)`                       |
 | Библиотека пресетов по типам сущностей                                       | `usePresetLibraryContext()`                                                         |
 
 ### Схемы — `schemas/*`
@@ -254,21 +258,23 @@ Params нод разложены по группам: `params/entity/`, `params/
 
 ### Ядро и утилиты — `core/*`, `utils/*`
 
-| Нужно                                                  | Используй                                                                                                                                       |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Вызвать `apps/api`                                     | `hayverseApiClient` (`core/api/hayverse/client.ts`); провайдеры — `geminiApiClient`, `pinterestApiClient` (`core/api/index.ts`)                 |
-| Дождаться асинхронной AI-джобы                         | `pollJob(jobId, resultKey)` (`core/api/pollJob.ts`)                                                                                             |
-| URL API / публичный URL хранилища                      | `getApiUrl()`, `getR2PublicUrl()` (`core/api/env.ts`)                                                                                           |
-| Загрузить файл / сгенерированный blob                  | `putBlob` / `putGeneratedBlob` (`core/mediaRef.ts`)                                                                                             |
-| Ref → URL вне React                                    | `resolveMediaRef` / `resolveMediaRefCached`                                                                                                     |
-| Прогнать граф / ноду с потомками, значение входа ребра | `runGraph`, `runNodeCascade`, `edgeInput` (`core/graph.ts`)                                                                                     |
-| Собрать промпт сцены из подключённых сущностей         | `collectConnectedEntities`, `collectReferenceImageUrls`, `composeScenePrompt` / `composeRawPrompt` / `composeLlmPrompt` (`core/scenePrompt.ts`) |
-| Чистая логика истории генераций (лимит 20)             | `appendGenerationHistory`, `removeFromGenerationHistory`, `historyIndexChange`, … (`core/generationHistory.ts`)                                 |
-| Сид генерации                                          | `generateSeed`, `SEED_CAPABLE_NODE_TYPES`, `withEnsuredSeeds` (`core/seed.ts`)                                                                  |
-| Пины фото у сущности                                   | `buildPhotoPorts`, `photoPortId` (`core/characterPorts.ts`)                                                                                     |
-| Безопасно читать/писать localStorage                   | `readJSON` / `writeJSON` / `readRaw` / `writeRaw` / `removeKey` (`utils/browserStorage.ts`)                                                     |
-| Пауза в async-цикле                                    | `delay(ms)` (`utils/async.ts`)                                                                                                                  |
-| Скачать картинку по URL в base64                       | `urlToBase64(url)` (`utils/media.ts`)                                                                                                           |
+| Нужно                                                    | Используй                                                                                                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Вызвать `apps/api`                                       | `hayverseApiClient` (`core/api/hayverse/client.ts`); провайдеры — `geminiApiClient`, `pinterestApiClient` (`core/api/index.ts`)                 |
+| Дождаться асинхронной AI-джобы                           | `pollJob(jobId, resultKey)` (`core/api/pollJob.ts`)                                                                                             |
+| URL API / публичный URL хранилища                        | `getApiUrl()`, `getR2PublicUrl()` (`core/api/env.ts`)                                                                                           |
+| Загрузить файл / сгенерированный blob                    | `putBlob` / `putGeneratedBlob` (`core/mediaRef.ts`)                                                                                             |
+| Ref → URL вне React                                      | `resolveMediaRef` / `resolveMediaRefCached`                                                                                                     |
+| Прогнать граф / ноду с потомками, значение входа ребра   | `runGraph`, `runNodeCascade`, `edgeInput` (`core/graph.ts`)                                                                                     |
+| Рендер сцены (по сохранённой истории генераций)          | `resolveSceneOutput(nodes)` (`core/graph.ts`)                                                                                                   |
+| Размещение сцен: порядок, «стыковка», сцена под временем | `deriveTimelineScenes`, `packStarts`, `findSceneAtTime`, `nextSceneStart`, `startOnTrack` (`core/timeline.ts`)                                  |
+| Собрать промпт сцены из подключённых сущностей           | `collectConnectedEntities`, `collectReferenceImageUrls`, `composeScenePrompt` / `composeRawPrompt` / `composeLlmPrompt` (`core/scenePrompt.ts`) |
+| Чистая логика истории генераций (лимит 20)               | `appendGenerationHistory`, `removeFromGenerationHistory`, `historyIndexChange`, … (`core/generationHistory.ts`)                                 |
+| Сид генерации                                            | `generateSeed`, `SEED_CAPABLE_NODE_TYPES`, `withEnsuredSeeds` (`core/seed.ts`)                                                                  |
+| Пины фото у сущности                                     | `buildPhotoPorts`, `photoPortId` (`core/characterPorts.ts`)                                                                                     |
+| Безопасно читать/писать localStorage                     | `readJSON` / `writeJSON` / `readRaw` / `writeRaw` / `removeKey` (`utils/browserStorage.ts`)                                                     |
+| Пауза в async-цикле                                      | `delay(ms)` (`utils/async.ts`)                                                                                                                  |
+| Скачать картинку по URL в base64                         | `urlToBase64(url)` (`utils/media.ts`)                                                                                                           |
 
 ### Общие стили — `styles/shared.module.css`
 

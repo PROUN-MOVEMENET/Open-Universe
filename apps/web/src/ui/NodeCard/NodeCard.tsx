@@ -48,7 +48,6 @@ export const NodeCard = memo(function NodeCard({
     const {
         edges,
         resolved,
-        scenes,
         updateNodeParam,
         updateNodeParams,
         setNodePhotos,
@@ -330,7 +329,6 @@ export const NodeCard = memo(function NodeCard({
                                 node={{ id, data }}
                                 edges={edges}
                                 resolved={resolved}
-                                scenes={scenes}
                                 updateNodeParam={updateNodeParam}
                                 updateNodeParams={updateNodeParams}
                                 setNodePhotos={setNodePhotos}

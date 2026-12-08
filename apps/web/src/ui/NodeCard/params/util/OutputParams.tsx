@@ -6,6 +6,7 @@ import type { SceneNarrativeSettings } from "@/schemas/narrative/sceneNarrativeS
 import { useNarrativeContext } from "@/store/hooks/useNarrativeContext.ts";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { useOutputSceneGeneration } from "@/ui/NodeCard/hooks/useOutputSceneGeneration.ts";
+import { useSceneTimelineFields } from "@/ui/NodeCard/hooks/useSceneTimelineFields.ts";
 import { SelectField } from "@/ui/components/SelectField/SelectField.tsx";
 import { TextField } from "@/ui/components/TextField/TextField.tsx";
 import { NumberField } from "@/ui/components/NumberField/NumberField.tsx";
@@ -16,7 +17,7 @@ import { EmotionalCurvePreview } from "@/ui/components/EmotionalCurvePreview/Emo
 import { StoryPhaseBeats } from "@/ui/components/StoryPhaseBeats/StoryPhaseBeats.tsx";
 import { Switch } from "@/ui/components/Switch/Switch.tsx";
 import { BareButton } from "@/ui/components/BareButton/BareButton.tsx";
-import { putBlob, useResolvedMediaUrl } from "@/core/mediaRef.ts";
+import { useResolvedMediaUrl } from "@/core/mediaRef.ts";
 import { MediaPickerButton } from "@/ui/components/MediaLibrary/MediaLibrary.tsx";
 import { MediaSlider } from "@/ui/NodeCard/MediaSlider/MediaSlider.tsx";
 import { IconButton } from "@/ui/components/IconButton/IconButton.tsx";
@@ -57,12 +58,10 @@ const getTensionColor = (level: number) => {
 export function OutputParams({
     node,
     params,
-    scenes,
     updateNodeParam,
     setNodeField,
     gen,
 }: Omit<EEP, "edges" | "resolved"> & {
-    scenes: NodeParamsProps["scenes"];
     setNodeField: NodeParamsProps["setNodeField"];
     // Both generation streams live in NodeCard so the node header's run button
     // can drive them — see useOutputSceneGeneration.
@@ -70,6 +69,8 @@ export function OutputParams({
 }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { activeSceneId } = useGraphContext();
+    const { scene, setTitle, setStart, setDuration, setTrack, setCoverRef, uploadCover } =
+        useSceneTimelineFields();
     // Scene-arc fields below still live in NarrativeContext, keyed by scene
     // id, separate from this node's own `params`. Only the active scene's
     // graph is ever mounted, so this node's activeSceneId is always its own
@@ -86,7 +87,7 @@ export function OutputParams({
         toggleAll,
         shouldShow,
     } = useCategoryTags(OUTPUT_SCENE_CATEGORIES);
-    const resolvedCoverUrl = useResolvedMediaUrl(params.coverUrl as string | undefined);
+    const resolvedCoverUrl = useResolvedMediaUrl(scene?.coverRef ?? undefined);
 
     const {
         stage,
@@ -98,7 +99,7 @@ export function OutputParams({
         updateVideoParam,
         rerollImage,
     } = gen;
-    const track = (params.track as number) ?? 1;
+    const track = scene?.track ?? 1;
     const stageHist = stage === "image" ? imageHist : videoHist;
     const isFinalStage = (params.activeOutput ?? "video") === stage;
 
@@ -107,32 +108,11 @@ export function OutputParams({
     if (!activeSceneId) return null;
     const arc = getSceneNarrativeSettings(activeSceneId);
 
-    // Switching track snaps this scene's start to align with whatever scene is
-    // currently last on the target track — recreates the old "parallel scene"
-    // pattern (two scenes sharing a start on different tracks). Re-applied on
-    // every toggle, in either direction; if the target track is empty, start
-    // is left untouched.
-    const handleTrackChange = (t: number) => {
-        if (t === track) return;
-        const targetTrackScenes = scenes.filter((s) => s.track === t && s.id !== node.id);
-        const lastOnTarget = targetTrackScenes.reduce<(typeof targetTrackScenes)[number] | null>(
-            (max, s) => (!max || s.start > max.start ? s : max),
-            null,
-        );
-        updateNodeParam(node.id, "track", t);
-        if (lastOnTarget) updateNodeParam(node.id, "start", lastOnTarget.start);
-    };
-
     const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (!file) return;
-        putBlob(file)
-            .then((ref) => updateNodeParam(node.id, "coverUrl", ref))
-            .catch(console.error);
+        if (file) uploadCover(file);
         e.target.value = "";
     };
-
-    const handleCoverPick = (ref: string) => updateNodeParam(node.id, "coverUrl", ref);
 
     return (
         <>
@@ -196,8 +176,8 @@ export function OutputParams({
             {shouldShow("general", "Название сцены") && (
                 <TextField
                     label="Название сцены"
-                    defaultValue={params.title as string}
-                    onBlur={(v) => updateNodeParam(node.id, "title", v)}
+                    defaultValue={scene?.title ?? ""}
+                    onBlur={setTitle}
                 />
             )}
 
@@ -207,17 +187,17 @@ export function OutputParams({
                     {shouldShow("general", "Начало (сек)") && (
                         <NumberField
                             label="Начало (сек)"
-                            value={params.start as number}
+                            value={scene?.start ?? 0}
                             min={0}
-                            onChange={(v) => updateNodeParam(node.id, "start", v)}
+                            onChange={setStart}
                         />
                     )}
                     {shouldShow("general", "Длительность (сек)") && (
                         <NumberField
                             label="Длительность (сек)"
-                            value={params.duration as number}
+                            value={scene?.duration ?? 1}
                             min={1}
-                            onChange={(v) => updateNodeParam(node.id, "duration", v)}
+                            onChange={setDuration}
                         />
                     )}
                 </div>
@@ -231,7 +211,7 @@ export function OutputParams({
                             <BareButton
                                 key={t}
                                 className={cn(track === t && styles.isOn)}
-                                onClick={() => handleTrackChange(t)}>
+                                onClick={() => setTrack(t as 1 | 2)}>
                                 {t}
                             </BareButton>
                         ))}
@@ -242,7 +222,7 @@ export function OutputParams({
             {shouldShow("general", "Обложка сцены") && (
                 <div className={styles.fld}>
                     <span>Обложка сцены</span>
-                    {params.coverUrl ? (
+                    {scene?.coverRef ? (
                         <div className={styles.coverPreviewWrapper}>
                             <img
                                 src={resolvedCoverUrl}
@@ -265,7 +245,7 @@ export function OutputParams({
                             title="Загрузить обложку"
                         />
                         <MediaPickerButton
-                            onPick={handleCoverPick}
+                            onPick={setCoverRef}
                             title="Выбрать обложку из медиатеки"
                         />
                     </div>

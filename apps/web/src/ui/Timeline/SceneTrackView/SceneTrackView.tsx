@@ -5,12 +5,8 @@ import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { TimelineScene } from "@/types.ts";
 import { useResolvedMediaUrls } from "@/core/mediaRef.ts";
 import { ConfirmDialog } from "@/ui/components/ConfirmDialog/ConfirmDialog.tsx";
-import {
-    computeRulerTicks,
-    findSceneAtTime,
-    formatTime,
-    getScenePosition,
-} from "@/ui/Timeline/timelineUtils.ts";
+import { findSceneAtTime } from "@/core/timeline.ts";
+import { computeRulerTicks, formatTime, getScenePosition } from "@/ui/Timeline/timelineUtils.ts";
 import styles from "@/ui/Timeline/Timeline.module.css";
 
 interface SceneTrackViewProps {
@@ -22,7 +18,8 @@ interface SceneTrackViewProps {
     totalDuration: number;
     totalPackedDuration: number;
     packedStarts: Record<number, number>;
-    onToggleCamera: (sceneId: string, e: React.MouseEvent) => void;
+    isCameraActive: (sceneId: string) => boolean;
+    onToggleCamera: (sceneId: string) => void;
 }
 
 export function SceneTrackView({
@@ -34,6 +31,7 @@ export function SceneTrackView({
     totalDuration,
     totalPackedDuration,
     packedStarts,
+    isCameraActive,
     onToggleCamera,
 }: SceneTrackViewProps) {
     const { setActiveSceneId, deleteScene } = useGraphContext();
@@ -42,7 +40,7 @@ export function SceneTrackView({
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
     const pendingDeleteScene = scenes.find((s) => s.id === pendingDeleteId);
 
-    const resolvedCovers = useResolvedMediaUrls(scenes.map((s) => s.coverUrl));
+    const resolvedCovers = useResolvedMediaUrls(scenes.map((s) => s.coverRef ?? ""));
     const coverBySceneId = useMemo(
         () => new Map(scenes.map((s, i) => [s.id, resolvedCovers[i]])),
         [scenes, resolvedCovers],
@@ -139,8 +137,14 @@ export function SceneTrackView({
                         <span className={styles.sceneTitle}>{scene.title}</span>
                     </div>
                     <button
-                        className={cn(styles.camBtn, scene.cameraActive && styles.camBtnActive)}
-                        onClick={(e) => onToggleCamera(scene.id, e)}
+                        className={cn(
+                            styles.camBtn,
+                            isCameraActive(scene.id) && styles.camBtnActive,
+                        )}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleCamera(scene.id);
+                        }}
                         title="Активировать камеру для рендера">
                         <i className="ti ti-video" />
                     </button>

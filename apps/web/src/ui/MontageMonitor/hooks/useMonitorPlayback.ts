@@ -1,22 +1,31 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { usePlayerContext } from "@/store/hooks/usePlayerContext.ts";
 import { useResolvedMediaUrl } from "@/core/mediaRef.ts";
+import { resolveSceneOutput } from "@/core/graph.ts";
 
 // What the monitor shows under the playhead, and the <video> kept in
 // lockstep with the timeline (play/pause, volume, rate, scrubbing).
 export function useMonitorPlayback() {
-    const { scenes, sceneOutputs } = useGraphContext();
+    const { scenes, allSceneGraphs } = useGraphContext();
     const { playingSceneId, playingSceneRelativeTime, isPlaying, playSpeed, volume, isMuted } =
         usePlayerContext();
     const videoRef = useRef<HTMLVideoElement>(null);
 
     // The Monitor strictly reflects the playhead — no scene under it means a
-    // black screen, not a fallback to whatever's loaded in the editor.
+    // black screen, not a fallback to whatever's loaded in the editor. The
+    // scene's render is read from its graph (saved generation history), so
+    // it's there right after a reload too; the cover stands in until the
+    // scene has one.
     const activeScene = scenes.find((s) => s.id === playingSceneId);
-    const resolvedCoverUrl = useResolvedMediaUrl(activeScene?.coverUrl);
+    const activeGraph = activeScene ? allSceneGraphs[activeScene.id] : undefined;
+    const render = useMemo(
+        () => (activeGraph ? resolveSceneOutput(activeGraph.nodes) : null),
+        [activeGraph],
+    );
+    const resolvedCoverUrl = useResolvedMediaUrl(activeScene?.coverRef ?? undefined);
     const media = activeScene
-        ? (sceneOutputs[activeScene.id] ?? { url: resolvedCoverUrl ?? "", type: "image" as const })
+        ? (render ?? { url: resolvedCoverUrl ?? "", type: "image" as const })
         : null;
     const sceneRelativeTime = activeScene ? playingSceneRelativeTime : null;
 

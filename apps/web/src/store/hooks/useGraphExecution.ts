@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { Edge, Node } from "@xyflow/react";
 import type { NodeType } from "@hayverse/shared";
 import type { GenerationHistoryState, NodeParams, NodeRef } from "@/types.ts";
-import type { MultiOutputs, SceneOutput } from "@/core/graph.ts";
+import type { MultiOutputs } from "@/core/graph.ts";
 import { putGeneratedBlob } from "@/core/mediaRef.ts";
 import { edgeInput } from "@/core/graph.ts";
 import { appendGenerationHistoryMany } from "@/core/generationHistory.ts";
@@ -40,7 +40,6 @@ interface UseGraphExecutionParams {
     nodes: Node<NodeParams>[];
     edges: Edge[];
     setNodes: Dispatch<SetStateAction<Node<NodeParams>[]>>;
-    activeSceneId: string | null;
     showToast: ShowToast;
     // From UserContext's pinterestStatus - see pinterestApiClient.fetchBoards.
     pinterestConnected: boolean;
@@ -48,7 +47,6 @@ interface UseGraphExecutionParams {
 
 interface UseGraphExecutionResult {
     resolved: Record<string, unknown>;
-    sceneOutputs: Record<string, SceneOutput>;
     runningNodeIds: Set<string>;
     executeGraph: () => Promise<void>;
     runNode: (nodeId: string, paramOverrides?: Record<string, unknown>) => Promise<void>;
@@ -66,27 +64,12 @@ export function useGraphExecution({
     nodes,
     edges,
     setNodes,
-    activeSceneId,
     showToast,
     pinterestConnected,
 }: UseGraphExecutionParams): UseGraphExecutionResult {
     const resolvedRef = useRef<Record<string, unknown>>({});
     const [resolved, setResolved] = useState<Record<string, unknown>>({});
     const [runningNodeIds, setRunningNodeIds] = useState<Set<string>>(new Set());
-    const [sceneOutputs, setSceneOutputs] = useState<Record<string, SceneOutput>>({});
-
-    const cacheSceneOutput = useCallback((sceneId: string | null, output: SceneOutput | null) => {
-        if (!sceneId) return;
-        setSceneOutputs((prev) => {
-            if (!output) {
-                if (!(sceneId in prev)) return prev;
-                const next = { ...prev };
-                delete next[sceneId];
-                return next;
-            }
-            return { ...prev, [sceneId]: output };
-        });
-    }, []);
 
     // Caches a fresh generation result (R2-backed for blob kinds, inline for
     // text) and appends its ref onto the node's `data.generation.history`
@@ -179,25 +162,15 @@ export function useGraphExecution({
     const executeGraph = useCallback(async () => {
         const { runGraph } = await import("@/core/graph.ts");
         const { withEnsuredSeeds } = await import("@/core/seed.ts");
-        const sceneId = activeSceneId;
         const seededNodes = withEnsuredSeeds(nodes);
         if (seededNodes !== nodes) setNodes(seededNodes);
         resolvedRef.current = {};
-        const output = await runGraph(seededNodes, edges, resolvedRef.current, showToast, {
+        await runGraph(seededNodes, edges, resolvedRef.current, showToast, {
             multiOutputs: multiOutputsRef.current,
         });
         setResolved({ ...resolvedRef.current });
         persistGeneratedOutputs(seededNodes, resolvedRef.current);
-        cacheSceneOutput(sceneId, output);
-    }, [
-        nodes,
-        edges,
-        showToast,
-        activeSceneId,
-        cacheSceneOutput,
-        persistGeneratedOutputs,
-        setNodes,
-    ]);
+    }, [nodes, edges, showToast, persistGeneratedOutputs, setNodes]);
 
     // `paramOverrides` lets a caller (e.g. a seed field's reroll button)
     // atomically patch this node's params right before it runs — see
@@ -207,10 +180,9 @@ export function useGraphExecution({
         async (nodeId: string, paramOverrides?: Record<string, unknown>) => {
             const { runNodeCascade } = await import("@/core/graph.ts");
             const { withNodeOverrides } = await import("@/core/seed.ts");
-            const sceneId = activeSceneId;
             const runNodes = withNodeOverrides(nodes, nodeId, paramOverrides);
             if (runNodes !== nodes) setNodes(runNodes);
-            const output = await runNodeCascade(
+            await runNodeCascade(
                 nodeId,
                 runNodes,
                 edges,
@@ -228,17 +200,8 @@ export function useGraphExecution({
                 },
                 multiOutputsRef.current,
             );
-            cacheSceneOutput(sceneId, output);
         },
-        [
-            nodes,
-            edges,
-            showToast,
-            activeSceneId,
-            cacheSceneOutput,
-            persistGeneratedOutputs,
-            setNodes,
-        ],
+        [nodes, edges, showToast, persistGeneratedOutputs, setNodes],
     );
 
     // Reactively keeps free/non-AI nodes (Pinterest pin, text passthrough,
@@ -252,18 +215,16 @@ export function useGraphExecution({
         autoResolveTimer.current = setTimeout(() => {
             void (async () => {
                 const { runGraph } = await import("@/core/graph.ts");
-                const sceneId = activeSceneId;
-                const output = await runGraph(nodes, edges, resolvedRef.current, showToast, {
+                await runGraph(nodes, edges, resolvedRef.current, showToast, {
                     autoMode: true,
                 });
                 setResolved({ ...resolvedRef.current });
-                cacheSceneOutput(sceneId, output);
             })();
         }, 250);
         return () => {
             if (autoResolveTimer.current) clearTimeout(autoResolveTimer.current);
         };
-    }, [nodes, edges, activeSceneId, showToast, cacheSceneOutput]);
+    }, [nodes, edges, showToast]);
 
     const loadPinterestBoards = useCallback(
         async (node: NodeRef) => {
@@ -307,7 +268,6 @@ export function useGraphExecution({
 
     return {
         resolved,
-        sceneOutputs,
         runningNodeIds,
         executeGraph,
         runNode,
