@@ -6,7 +6,15 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { AuthResponseDto, MeResponseDto } from './dto/auth-response.dto';
 import { AuthService, AuthResponse } from './auth.service';
 import { SignupDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
@@ -21,6 +29,7 @@ export class AuthController {
 
   @Post('signup')
   @ApiOperation({ summary: 'Create an account' })
+  @ApiCreatedResponse({ type: AuthResponseDto })
   signup(@Body() dto: SignupDto): Promise<AuthResponse> {
     return this.auth.signup(dto);
   }
@@ -28,6 +37,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @ApiOperation({ summary: 'Log in' })
+  @ApiOkResponse({ type: AuthResponseDto })
   login(@Body() dto: LoginDto): Promise<AuthResponse> {
     return this.auth.login(dto);
   }
@@ -38,12 +48,14 @@ export class AuthController {
   @Post('logout')
   @HttpCode(204)
   @ApiOperation({ summary: 'Log out (stateless - client discards the token)' })
+  @ApiNoContentResponse()
   logout(): void {}
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get the authenticated user' })
+  @ApiOkResponse({ type: MeResponseDto })
   me(@CurrentUser() user: User) {
     return this.auth.me(user);
   }

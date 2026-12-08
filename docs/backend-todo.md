@@ -38,19 +38,6 @@ PR.
 отложен и, возможно, будет убран из продукта, а не перенесён. Действий не нужно, пока решение не
 изменится.
 
-### Типы `@hayverse/api-client` — генерировать из OpenAPI
-
-Сейчас `packages/api-client/src/types.ts` пишется руками и может разойтись с реальным API.
-Генерировать типы из `/api-json` (Swagger) через `openapi-typescript`, клиент оставить тонким —
-тогда контракт не сможет дрейфовать. Не срочно.
-
-### Автодеплой `apps/api` из `main` — по необходимости
-
-Сейчас после merge мейнтейнер вручную запускает `railway up`. Можно подключить сервис `api` на
-Railway к GitHub-репозиторию с ожиданием зелёного CI: merge → CI → деплой → миграции на этапе
-pre-deploy. Тогда обновить разделы о деплое в `README.md`, `AGENTS.md`, `CONTRIBUTING.md`,
-`apps/api/README.md`, `apps/api/AGENTS.md` и шаблон PR.
-
 ### Проверка миграций в CI
 
 Добавить в job `api` сервис Postgres: `migration:run` на пустой БД плюс `migration:generate` с

@@ -11,7 +11,20 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiFoundResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  PinterestAuthorizeResponseDto,
+  PinterestBoardsResponseDto,
+  PinterestConnectionStatusDto,
+  PinterestPinsResponseDto,
+} from './dto/pinterest-response.dto';
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -42,6 +55,7 @@ export class PinterestController {
   @ApiOperation({
     summary: 'Get the Pinterest authorize URL to open in a popup',
   })
+  @ApiOkResponse({ type: PinterestAuthorizeResponseDto })
   authorize(@CurrentUser() user: User): { url: string } {
     this.requireConfigured();
     return { url: this.pinterest.buildAuthorizeUrl(user.id) };
@@ -52,6 +66,9 @@ export class PinterestController {
   // instead (see PinterestService.buildAuthorizeUrl/verifyState).
   @Get('oauth/callback')
   @ApiOperation({ summary: 'Pinterest OAuth redirect target' })
+  @ApiFoundResponse({
+    description: 'Redirects to the frontend callback page (success or error)',
+  })
   async callback(
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
@@ -77,6 +94,7 @@ export class PinterestController {
   @ApiOperation({
     summary: 'Check whether the current user has connected Pinterest',
   })
+  @ApiOkResponse({ type: PinterestConnectionStatusDto })
   async connection(
     @CurrentUser() user: User,
   ): Promise<{ connected: boolean; pinterestUsername?: string }> {
@@ -93,6 +111,7 @@ export class PinterestController {
   @ApiBearerAuth()
   @HttpCode(204)
   @ApiOperation({ summary: 'Disconnect Pinterest' })
+  @ApiNoContentResponse()
   async disconnect(@CurrentUser() user: User): Promise<void> {
     await this.pinterest.removeByUserId(user.id);
   }
@@ -101,6 +120,7 @@ export class PinterestController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: "List the connected user's Pinterest boards" })
+  @ApiOkResponse({ type: PinterestBoardsResponseDto })
   async boards(@CurrentUser() user: User) {
     this.requireConfigured();
     const connection = await this.pinterest.findByUserId(user.id);
@@ -116,6 +136,7 @@ export class PinterestController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: "List a board's pins" })
+  @ApiOkResponse({ type: PinterestPinsResponseDto })
   async pins(@CurrentUser() user: User, @Param('boardId') boardId: string) {
     this.requireConfigured();
     const connection = await this.pinterest.findByUserId(user.id);

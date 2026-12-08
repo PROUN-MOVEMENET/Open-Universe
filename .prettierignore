@@ -3,3 +3,6 @@ node_modules
 .claude
 .history
 package-lock.json
+# Generated from apps/api's OpenAPI spec - see packages/api-client/src/types.ts
+packages/api-client/openapi.json
+packages/api-client/src/generated

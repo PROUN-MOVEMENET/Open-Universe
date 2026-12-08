@@ -8,7 +8,14 @@ export default tseslint.config(
     // apps/api is a standalone Bun-run project with its own eslint.config.mjs
     // (kept out of the root npm workspaces on purpose — see package.json) so
     // it's excluded here entirely rather than linted twice under two rule sets.
-    { ignores: ["**/dist/**", "**/.next/**", "apps/api/**"] },
+    {
+        ignores: [
+            "**/dist/**",
+            "**/.next/**",
+            "apps/api/**",
+            "packages/api-client/src/generated/**",
+        ],
+    },
     {
         extends: [js.configs.recommended, ...tseslint.configs.recommended],
         files: ["**/*.{ts,tsx}"],

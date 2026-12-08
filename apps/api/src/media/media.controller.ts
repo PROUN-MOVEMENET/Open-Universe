@@ -15,9 +15,12 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
+  ApiCreatedResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { MediaAssetDto } from './dto/media-asset-response.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { User } from '../users/user.entity';
@@ -50,6 +53,7 @@ export class MediaController {
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }),
   )
+  @ApiCreatedResponse({ type: MediaAssetDto })
   async upload(
     @UploadedFile() file: Express.Multer.File,
     @Body() dto: UploadMediaDto,
@@ -63,6 +67,7 @@ export class MediaController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: "List the authenticated user's media assets" })
+  @ApiOkResponse({ type: [MediaAssetDto] })
   async findAll(@CurrentUser() user: User) {
     const assets = await this.mediaService.findAll(user.id);
     return assets.map((asset) => ({
@@ -75,6 +80,7 @@ export class MediaController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get one media asset by id' })
+  @ApiOkResponse({ type: MediaAssetDto })
   async findOne(@Param('id') id: string, @CurrentUser() user: User) {
     const asset = await this.mediaService.findOne(id, user.id);
     return { ...asset, url: this.mediaService.publicUrl(asset) };
@@ -84,6 +90,7 @@ export class MediaController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete a media asset (removes it from R2 too)' })
+  @ApiOkResponse({ description: 'Deleted - empty body' })
   remove(@Param('id') id: string, @CurrentUser() user: User): Promise<void> {
     return this.mediaService.remove(id, user.id);
   }

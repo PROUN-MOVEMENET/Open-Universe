@@ -69,19 +69,24 @@ description: Добавить новый тип ноды в Hayverse — сущ�
 8. **Клиент провайдера** — `apps/web/src/core/api/gemini/client.ts` (метод с toast'ами и mock на
    `501`) + `core/api/gemini/dto.ts`. Вызов — только через `hayverseApiClient`.
 
-`packages/api-client` (тот же PR):
-
-9. `src/types.ts` (`Generate<Name>Input`), `src/client.ts` (метод), `src/index.ts` (экспорт),
-   `src/client.test.ts` (тест). Пересобрать: `npm run build -w packages/api-client`.
-
 `apps/api` (рецепт — «Как добавить модуль / эндпоинт» в `apps/api/AGENTS.md`):
 
-10. `src/ai-gateway/gemini/dto/generate-<name>.dto.ts` (`class-validator` + `@ApiProperty`),
-    роут в `gemini.controller.ts` (`@ApiOperation`), `run<Name>` в `gemini.service.ts`.
-11. Долгая генерация — асинхронно: `JobsService.enqueue()` → `202 {jobId}`, обработка в
+9. `src/ai-gateway/gemini/dto/generate-<name>.dto.ts` (`class-validator` + `@ApiProperty`),
+   ответ — класс в `dto/gemini-response.dto.ts`; роут в `gemini.controller.ts` (`@ApiOperation`
+    - `@ApiOkResponse({ type })`), `run<Name>` в `gemini.service.ts`.
+10. Долгая генерация — асинхронно: `JobsService.enqueue()` → `202 {jobId}`
+    (`@ApiAcceptedResponse({ type: JobAcceptedResponseDto })`), обработка в
     `AiGatewayProcessor`, на фронтенде — `pollJob` (образец — `veo`).
-12. Новая env-переменная — `src/config/env.validation.ts` + `apps/api/.env.example`; ключ
+11. Новая env-переменная — `src/config/env.validation.ts` + `apps/api/.env.example`; ключ
     провайдера необязателен — без него роут отвечает `501`.
+
+`packages/api-client` (тот же PR, после `apps/api` — типы генерируются из него):
+
+12. `bun run openapi:emit` (из `apps/api/`) → `npm run generate -w packages/api-client` (из
+    корня); в `src/types.ts` — алиасы `Generate<Name>Input` и ответа на
+    `components["schemas"][...]` (руками форму не писать), `src/client.ts` (метод),
+    `src/index.ts` (экспорт), `src/client.test.ts` (тест). Пересобрать:
+    `npm run build -w packages/api-client`.
 
 Доки: `docs/features.md` (каталог нод, раздел Gemini AI), `docs/backend-todo.md` при закрытии
 задачи.
@@ -108,4 +113,3 @@ enum для колонки/DTO), одним PR не обойтись:
 - Бэкенд тронут — из `apps/api/`: команды из раздела «Проверки» `apps/api/AGENTS.md`.
 - Dev-сервер: создать ноду из браузера нод, открыть params, соединить пины, для AI-ноды —
   запустить генерацию (без ключа — mock/501 обрабатывается без падения), консоль без ошибок.
-- Изменение `apps/api` → в PR отметить «после merge нужен `railway up`».

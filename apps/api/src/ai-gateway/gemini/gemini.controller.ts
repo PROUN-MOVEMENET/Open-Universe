@@ -8,7 +8,23 @@ import {
   Post,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiAcceptedResponse,
+  ApiExtraModels,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
+import {
+  GeminiModelsResponseDto,
+  GeminiTextResponseDto,
+  ImagenFilteredDto,
+  ImagenSuccessDto,
+  JobAcceptedResponseDto,
+  LyriaResponseDto,
+  NanoBananaResponseDto,
+} from './dto/gemini-response.dto';
 import { GeminiService } from './gemini.service';
 import { JobsService } from '../jobs/jobs.service';
 import { GenerateTextDto } from './dto/generate-text.dto';
@@ -48,6 +64,7 @@ export class GeminiController {
 
   @Get('models')
   @ApiOperation({ summary: 'List Gemini models supporting generateContent' })
+  @ApiOkResponse({ type: GeminiModelsResponseDto })
   async models() {
     const key = this.requireKey();
     try {
@@ -60,6 +77,7 @@ export class GeminiController {
 
   @Post('text')
   @ApiOperation({ summary: 'Generate text' })
+  @ApiOkResponse({ type: GeminiTextResponseDto })
   async text(@Body() dto: GenerateTextDto) {
     const key = this.requireKey();
     try {
@@ -72,6 +90,7 @@ export class GeminiController {
 
   @Post('vision')
   @ApiOperation({ summary: 'Describe/answer a question about an image' })
+  @ApiOkResponse({ type: GeminiTextResponseDto })
   async vision(@Body() dto: GenerateVisionDto) {
     const key = this.requireKey();
     try {
@@ -89,6 +108,15 @@ export class GeminiController {
 
   @Post('imagen')
   @ApiOperation({ summary: 'Generate an image (Imagen 4)' })
+  @ApiExtraModels(ImagenSuccessDto, ImagenFilteredDto)
+  @ApiOkResponse({
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(ImagenSuccessDto) },
+        { $ref: getSchemaPath(ImagenFilteredDto) },
+      ],
+    },
+  })
   async imagen(@Body() dto: GenerateImagenDto) {
     const key = this.requireKey();
     try {
@@ -109,9 +137,10 @@ export class GeminiController {
     summary: 'Generate an image from reference images (Nano Banana)',
   })
   // `dataUrl` (the first image) is kept alongside the full `dataUrls` list on
-  // purpose: apps/web auto-deploys on push to main while apps/api ships by a
-  // manual `railway up`, so both shapes have to be valid while only one side
+  // purpose: apps/web (Vercel) and apps/api (Railway) deploy independently
+  // on push to main, so both shapes have to be valid while only one side
   // has rolled out. The frontend client reads `dataUrls ?? [dataUrl]`.
+  @ApiOkResponse({ type: NanoBananaResponseDto })
   async nanoBanana(@Body() dto: GenerateNanoBananaDto) {
     const key = this.requireKey();
     try {
@@ -129,6 +158,7 @@ export class GeminiController {
 
   @Post('lyria')
   @ApiOperation({ summary: 'Generate music (Lyria)' })
+  @ApiOkResponse({ type: LyriaResponseDto })
   async lyria(@Body() dto: GenerateLyriaDto) {
     const key = this.requireKey();
     try {
@@ -149,6 +179,7 @@ export class GeminiController {
     summary:
       'Generate a video (Veo) - queued, poll GET /ai/jobs/:id for the result',
   })
+  @ApiAcceptedResponse({ type: JobAcceptedResponseDto })
   async veo(@Body() dto: GenerateVeoDto) {
     this.requireKey(); // validate configured now; the worker reads its own key when it runs
     const job = await this.jobsService.enqueue({

@@ -11,7 +11,6 @@
 3. Коммитить небольшими осмысленными шагами (формат — ниже).
 4. `git push -u origin <ветка>` и открыть PR в `main` — заполнить шаблон.
 5. Дождаться зелёного CI и одобрения code owner'а, затем merge.
-6. Если в PR есть изменения `apps/api` — после merge задеплоить API (см. [Деплой](#деплой)).
 
 Прямой push в `main` закрыт: `main` деплоится на прод автоматически.
 
@@ -63,16 +62,17 @@ chore: add CI, local dev stack and agent guardrails
 | Архитектурное решение или отказ от прежнего                     | `docs/DECISIONS.md` (новая запись)                        |
 | Новый переиспользуемый компонент/хук/утилита, новый модуль API  | карта в `apps/web/AGENTS.md` / `apps/api/AGENTS.md`       |
 | Новая переменная окружения                                      | `.env.example` соответствующего приложения                |
-| Новый или изменённый эндпоинт                                   | `packages/api-client` (код, не документ — но в том же PR) |
+| Новый или изменённый эндпоинт / DTO                             | `packages/api-client` (код, не документ — но в том же PR) |
 
 ## CI
 
 `.github/workflows/ci.yml` запускается на каждый PR и push в `main`, два job'а:
 
 - **`web`** (Node 24, npm): `npm ci` (собирает `packages/*`) → `prettier --check .` →
-  `npm run lint` → `typecheck` всех workspaces → тесты `packages/api-client` → `npm run build`.
+  `npm run lint` → сгенерированные типы `packages/api-client` совпадают с `openapi.json` →
+  `typecheck` всех workspaces → тесты `packages/api-client` → `npm run build`.
 - **`api`** (Bun, из `apps/api`): `bun install --frozen-lockfile` → `typecheck` → eslint →
-  `build` → `test`.
+  `build` → снапшот `packages/api-client/openapi.json` совпадает с API → `test`.
 
 Локально pre-commit hook (husky + `lint-staged`) прогоняет typecheck workspaces, eslint и
 prettier по изменённым файлам. `apps/api` он **не** покрывает — проверки бэкенда запускать
@@ -81,11 +81,16 @@ prettier по изменённым файлам. `apps/api` он **не** пок
 
 ## Деплой
 
-- **`apps/web`** — Vercel, автоматически после merge в `main`.
-- **`apps/api`** — Railway, **вручную**: мейнтейнер с доступом запускает `railway up` из
-  `apps/api/`. Миграции из PR применяются к прод-БД автоматически перед запуском новой версии
-  (Pre-deploy Command на Railway) — поэтому они должны быть обратно совместимыми, см.
-  [apps/api/README.md](apps/api/README.md#миграции).
+Оба приложения выкатываются **автоматически после merge в `main`**, руками ничего запускать не
+нужно:
+
+- **`apps/web`** — Vercel.
+- **`apps/api`** — Railway (сервис подключён к GitHub-репозиторию). Миграции из PR применяются к
+  прод-БД перед запуском новой версии (Pre-deploy Command на Railway).
+
+Деплои независимы, и фронтенд обычно оказывается на проде раньше API. Поэтому изменения
+контракта API и миграции должны быть обратно совместимыми, см.
+[apps/api/README.md](apps/api/README.md#миграции).
 
 ## Прод не трогать
 
@@ -123,5 +128,4 @@ prettier по изменённым файлам. `apps/api` он **не** пок
   трогает: данные мокаются, а что нужно доделать — описывается в PR в разделе «Нужен
   разработчик». Доводит фичу и снимает флаг разработчик.
 - **Через разработчика:** всё, что меняет API, схему БД или общее состояние приложения.
-- После merge фронтенд обновится на проде сам; если менялся бэкенд — нужен деплой API
-  мейнтейнером.
+- После merge и фронтенд, и бэкенд обновятся на проде сами.

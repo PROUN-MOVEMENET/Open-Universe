@@ -71,8 +71,11 @@ Skills описывают порядок действий и ссылаются 
 
 - Фронтенд и бэкенд общаются **только через `@hayverse/api-client`** (типизированный клиент,
   растёт вместе со Swagger-поверхностью `apps/api`), не через hand-written `fetch`. Новый или
-  изменённый эндпоинт → в том же PR обновить `packages/api-client` (метод в `client.ts`, типы в
-  `types.ts`, экспорт в `index.ts`, тест в `client.test.ts`).
+  изменённый эндпоинт → в том же PR обновить `packages/api-client`: типы **генерируются** из
+  OpenAPI-спека `apps/api` (`bun run openapi:emit` в `apps/api/` →
+  `npm run generate -w packages/api-client`), в `types.ts` — только алиасы; метод в `client.ts`,
+  экспорт в `index.ts`, тест в `client.test.ts`. Подробно — шаг 9 рецепта в
+  [apps/api/AGENTS.md](apps/api/AGENTS.md); CI падает на устаревшем снапшоте.
 - Closed-value домены (типы нод, портов, ролей и т.п.) живут в `@hayverse/shared`
   (`packages/shared/src/enums/<домен>.ts`, всё реэкспортируется из `src/index.ts`). По умолчанию —
   `as const`-массив + производный union-тип: так список можно перебирать и отдавать в zod
@@ -90,10 +93,13 @@ Skills описывают порядок действий и ссылаются 
 
 ## Деплой и прод
 
-- `apps/web` → Vercel, **автодеплой на push в `main`**. Поэтому в `main` — только через PR.
-- `apps/api` → Railway, **автодеплоя нет**: после merge мейнтейнер вручную запускает
-  `railway up` из `apps/api/`. Миграции применяются автоматически на этапе pre-deploy
-  (`bun run migration:run`), руками к прод-БД не подключаться.
+- **Оба приложения деплоятся автоматически на push в `main`**, поэтому в `main` — только через
+  PR: `apps/web` → Vercel, `apps/api` → Railway (сервис подключён к GitHub-репозиторию).
+  Миграции применяются на этапе pre-deploy Railway (`bun run migration:run`), руками к прод-БД
+  не подключаться.
+- Деплои независимы: Vercel обычно выкатывается раньше, чем Railway соберёт образ и прогонит
+  миграции. Изменение контракта API и миграции должны быть обратно совместимыми — какое-то время
+  новый фронтенд работает со старым API и старый API — с новой БД.
 - Vercel CLI (`vercel …`) запускать из **корня** репозитория: Root Directory в проекте Vercel уже
   `apps/web`, запуск из `apps/web` задваивает путь.
 - Агент **никогда** не трогает прод сам: push в `main`, `railway up|deploy|run|shell`, изменение
