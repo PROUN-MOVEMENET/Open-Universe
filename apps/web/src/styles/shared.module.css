@@ -47,6 +47,7 @@
 }
 
 .fld input[type="text"],
+.fld input[type="password"],
 .fld input[type="number"],
 .fld input[type="datetime-local"],
 .fld select,
@@ -78,6 +79,7 @@
 }
 
 .fld input[type="text"]:focus,
+.fld input[type="password"]:focus,
 .fld input[type="number"]:focus,
 .fld input[type="datetime-local"]:focus,
 .fld select:focus,
@@ -86,6 +88,7 @@
 }
 
 .fld input[type="text"]:disabled,
+.fld input[type="password"]:disabled,
 .fld input[type="number"]:disabled,
 .fld input[type="datetime-local"]:disabled,
 .fld select:disabled,
@@ -115,6 +118,7 @@
 }
 
 .fld input[type="text"].isInvalid,
+.fld input[type="password"].isInvalid,
 .fld input[type="number"].isInvalid,
 .fld select.isInvalid {
     border-color: var(--color-text-danger);
