@@ -1,12 +1,11 @@
 import type { Edge } from "@xyflow/react";
-import type { NodeParams, NodeRef, TimelineScene } from "@/types.ts";
+import type { NodeParams, NodeRef } from "@/types.ts";
 import type { EntityPhoto } from "@/schemas/entities/schemaHelpers.ts";
 
 export interface NodeParamsProps {
     node: NodeRef;
     edges: Edge[];
     resolved: Record<string, unknown>;
-    scenes: TimelineScene[];
     updateNodeParam: (id: string, key: string, value: unknown) => void;
     updateNodeParams: (
         id: string,

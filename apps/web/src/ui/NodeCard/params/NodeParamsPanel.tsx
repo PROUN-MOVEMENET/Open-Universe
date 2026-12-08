@@ -44,7 +44,6 @@ export function NodeParamsPanel({
     node,
     edges,
     resolved,
-    scenes,
     updateNodeParam,
     updateNodeParams,
     setNodePhotos,
@@ -124,7 +123,6 @@ export function NodeParamsPanel({
                 <OutputParams
                     node={node}
                     params={params}
-                    scenes={scenes}
                     updateNodeParam={updateNodeParam}
                     executeGraph={executeGraph}
                     setNodeField={setNodeField}

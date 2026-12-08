@@ -95,17 +95,22 @@ export interface NodeRef {
     data: NodeParams;
 }
 
-// A scene as shown in the Timeline — derived from each scene's `output_scene`
-// node params, not stored separately (see GraphContext's `deriveScenes`).
-export interface TimelineScene {
-    id: string;
-    num: string;
+// A scene's own metadata and its clip on the film timeline — columns of the
+// scene row (apps/api's Scene entity), not part of its graph. See
+// core/timeline.ts and docs/DECISIONS.md's "Таймлайн владеет размещением сцен".
+export interface SceneMeta {
     title: string;
+    coverRef: string | null; // media ref, see core/mediaRef.ts
     start: number; // in seconds
     duration: number; // in seconds
     track: TimelineTrack; // for parallel scenes
-    coverUrl: string;
-    cameraActive: boolean;
+}
+
+// A scene as shown in the Timeline: its metadata plus its id and a display
+// number (position by start, not stored).
+export interface TimelineScene extends SceneMeta {
+    id: string;
+    num: string;
 }
 
 export interface PinItem {

@@ -242,7 +242,7 @@ export interface SceneOutput {
 // `currentHistoryRef`, resolved from a media ref to a real URL. No separate
 // "confirmed pick" field: picking a slider position (via a new generation or
 // the media picker — see OutputParams.tsx) is the pick.
-function resolveSceneOutput(nodes: Node<NodeParams>[]): SceneOutput | null {
+export function resolveSceneOutput(nodes: Node<NodeParams>[]): SceneOutput | null {
     const outNode = nodes.find((n) => n.data.nodeType === "output_scene");
     if (!outNode) return null;
     const stageGeneration = outNode.data.generation as
@@ -281,7 +281,7 @@ export async function runGraph(
     resolved: Resolved,
     showToast: ShowToast,
     opts?: { autoMode?: boolean; multiOutputs?: MultiOutputs },
-): Promise<SceneOutput | null> {
+): Promise<void> {
     for (let pass = 0; pass < nodes.length; pass++) {
         for (const node of nodes) {
             const d = node.data;
@@ -304,8 +304,6 @@ export async function runGraph(
             if (out !== undefined && d.outputs[0]?.id) resolved[d.outputs[0].id] = out;
         }
     }
-
-    return resolveSceneOutput(nodes);
 }
 
 // Computes and caches a single node's output into `resolved`, first
@@ -371,7 +369,7 @@ export async function runNodeCascade(
     onNodeStart?: (nodeId: string) => void,
     onNodeDone?: (nodeId: string) => void,
     multiOutputs?: MultiOutputs,
-): Promise<SceneOutput | null> {
+): Promise<void> {
     const queue = [startNodeId];
     const visited = new Set<string>();
 
@@ -396,6 +394,4 @@ export async function runNodeCascade(
             if (edge.source === id) queue.push(edge.target);
         }
     }
-
-    return resolveSceneOutput(nodes);
 }
