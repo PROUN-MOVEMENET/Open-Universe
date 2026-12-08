@@ -1,0 +1,19 @@
+.modal {
+    composes: modal from "../../../styles/shared.module.css";
+}
+
+.sheet {
+    composes: sheet from "../../../styles/shared.module.css";
+}
+
+.sheetH {
+    composes: sheetH from "../../../styles/shared.module.css";
+}
+
+.x {
+    composes: x from "../../../styles/shared.module.css";
+}
+
+.sheetBody {
+    composes: sheetBody from "../../../styles/shared.module.css";
+}

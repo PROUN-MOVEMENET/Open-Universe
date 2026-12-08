@@ -1,0 +1,20 @@
+/* Shared by the profile tabs (PersonalDetailsTab, TeamTab, IntegrationsTab). */
+.sub {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 16px;
+}
+
+.statRow {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
