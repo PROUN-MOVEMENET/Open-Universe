@@ -83,18 +83,147 @@ export function nextSceneStart(scenes: TimelineScene[]): number {
     return track1.length ? Math.max(...track1.map((s) => s.start + s.duration)) : 0;
 }
 
-// The track toggle snaps a scene's start to whatever scene is currently last
-// on the target track — recreating the "parallel scene" pattern (two scenes
-// sharing a start on different tracks). Undefined when the target track is
-// empty, i.e. the start stays as it is.
-export function startOnTrack(
+// ── Placement rules ────────────────────────────────────────────────────────
+
+export const MIN_CLIP_DURATION = 1; // seconds, same floor as the panel's duration field
+const SNAP_STEP = 0.1; // seconds
+const EPS = 1e-9;
+
+export type Placement = Pick<SceneMeta, "start" | "duration" | "track">;
+
+interface Interval {
+    start: number;
+    end: number;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+
+// Other clips on `track`, sorted by start — what `sceneId` must not overlap.
+function neighbours(scenes: TimelineScene[], sceneId: string, track: number): Interval[] {
+    return scenes
+        .filter((s) => s.track === track && s.id !== sceneId)
+        .map((s) => ({ start: s.start, end: s.start + s.duration }))
+        .sort((a, b) => a.start - b.start);
+}
+
+// Clips on one track never overlap. Turns a *desired* placement into the
+// nearest valid one, or `null` when there is no valid one (nothing changes):
+//
+// - no `anchor` (move, track change): duration is kept; the start is clamped
+//   into the closest free gap on the track that fits the clip — so a clip
+//   butts up against its neighbour instead of sitting on it, and lands in
+//   another gap only when the desired spot is nearer to that one.
+// - `anchor: "start"` (resizing the right edge) / `"end"` (resizing the left
+//   edge): that edge stays put, the other stops at the neighbour, the film's
+//   bounds (0…totalDuration) or the minimum duration.
+//
+// Parallel clips (same start, different tracks) are fine. Overlaps already
+// saved by older scenes aren't repaired on load — any edit of such a clip
+// just resolves it against the others.
+export function resolvePlacement(
     scenes: TimelineScene[],
     sceneId: string,
-    track: number,
-): number | undefined {
-    const onTarget = scenes.filter((s) => s.track === track && s.id !== sceneId);
-    if (!onTarget.length) return undefined;
-    return Math.max(...onTarget.map((s) => s.start));
+    desired: Placement,
+    totalDuration: number,
+    anchor?: "start" | "end",
+): Placement | null {
+    const others = neighbours(scenes, sceneId, desired.track);
+    const limit = Math.max(totalDuration, 0);
+    const track = desired.track;
+
+    if (anchor === "start") {
+        const start = clamp(desired.start, 0, limit);
+        const ceiling = Math.min(
+            limit,
+            ...others.filter((o) => o.start >= start - EPS).map((o) => o.start),
+        );
+        if (ceiling - start < MIN_CLIP_DURATION - EPS) return null;
+        const end = clamp(start + desired.duration, start + MIN_CLIP_DURATION, ceiling);
+        return { start, duration: end - start, track };
+    }
+
+    if (anchor === "end") {
+        const end = clamp(desired.start + desired.duration, 0, limit);
+        const floor = Math.max(0, ...others.filter((o) => o.end <= end + EPS).map((o) => o.end));
+        if (end - floor < MIN_CLIP_DURATION - EPS) return null;
+        const start = clamp(desired.start, floor, end - MIN_CLIP_DURATION);
+        return { start, duration: end - start, track };
+    }
+
+    const duration = Math.max(desired.duration, MIN_CLIP_DURATION);
+    const gaps: Interval[] = [];
+    let cursor = 0;
+    for (const o of others) {
+        if (o.start > cursor) gaps.push({ start: cursor, end: Math.min(o.start, limit) });
+        cursor = Math.max(cursor, o.end);
+    }
+    if (limit > cursor) gaps.push({ start: cursor, end: limit });
+
+    let best: number | null = null;
+    for (const gap of gaps) {
+        if (gap.end - gap.start < duration - EPS) continue;
+        const start = clamp(desired.start, gap.start, gap.end - duration);
+        if (best === null || Math.abs(start - desired.start) < Math.abs(best - desired.start)) {
+            best = start;
+        }
+    }
+    return best === null ? null : { start: best, duration, track };
+}
+
+// ── Snapping ───────────────────────────────────────────────────────────────
+
+// Times a dragged clip's edges stick to: the film start, the playhead and
+// every other clip's edges (on both tracks — snapping to a parallel clip's
+// start is how parallel scenes line up).
+export function snapPoints(
+    scenes: TimelineScene[],
+    sceneId: string,
+    currentTime: number,
+): number[] {
+    const points = [0, currentTime];
+    for (const s of scenes) {
+        if (s.id === sceneId) continue;
+        points.push(s.start, s.start + s.duration);
+    }
+    return points;
+}
+
+const roundToStep = (t: number) => Math.round(t / SNAP_STEP) * SNAP_STEP;
+
+function nearestPoint(time: number, points: number[], threshold: number): number | null {
+    let best: number | null = null;
+    let bestDist = threshold;
+    for (const p of points) {
+        const d = Math.abs(p - time);
+        if (d <= bestDist) {
+            best = p;
+            bestDist = d;
+        }
+    }
+    return best;
+}
+
+// A single edge: the nearest point within `threshold` seconds, else the time
+// rounded to a tenth of a second.
+export function snapEdge(time: number, points: number[], threshold: number): number {
+    return nearestPoint(time, points, threshold) ?? roundToStep(time);
+}
+
+// A moved clip's start: either edge may stick to a point (whichever needs the
+// smaller shift); with neither in range, the start is rounded.
+export function snapMove(
+    start: number,
+    duration: number,
+    points: number[],
+    threshold: number,
+): number {
+    const byStart = nearestPoint(start, points, threshold);
+    const byEndPoint = nearestPoint(start + duration, points, threshold);
+    const byEnd = byEndPoint === null ? null : byEndPoint - duration;
+    if (byStart === null && byEnd === null) return roundToStep(start);
+    if (byStart === null) return byEnd as number;
+    if (byEnd === null) return byStart;
+    return Math.abs(byStart - start) <= Math.abs(byEnd - start) ? byStart : byEnd;
 }
 
 // "Стыковка сцен": scenes sharing a start form one slot as long as its

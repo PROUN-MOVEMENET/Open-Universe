@@ -1,30 +1,42 @@
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
+import { usePlayerContext } from "@/store/hooks/usePlayerContext.ts";
 import { putBlob } from "@/core/mediaRef.ts";
-import { startOnTrack } from "@/core/timeline.ts";
+import { resolvePlacement, type Placement } from "@/core/timeline.ts";
+import type { TimelineTrack } from "@hayverse/shared";
 
 // The output_scene panel's title / start / duration / track / cover fields.
 // They aren't node params: they're the scene row's own columns, owned by the
 // timeline (GraphContext's `updateScene`) — this hook only gives the panel a
-// form-shaped view onto the active scene's entry.
+// form-shaped view onto the active scene's entry. Placement edits go through
+// the same no-overlap rule as dragging (core/timeline.ts's resolvePlacement):
+// a value that would overlap a neighbour on the track is clamped to the
+// nearest valid one, or ignored when there's none.
 export function useSceneTimelineFields() {
     const { scenes, activeSceneId, updateScene } = useGraphContext();
+    const { totalDuration } = usePlayerContext();
     const scene = scenes.find((s) => s.id === activeSceneId);
 
+    const place = (patch: Partial<Placement>, anchor?: "start") => {
+        if (!activeSceneId || !scene) return;
+        const desired = {
+            start: scene.start,
+            duration: scene.duration,
+            track: scene.track,
+            ...patch,
+        };
+        const resolved = resolvePlacement(scenes, activeSceneId, desired, totalDuration, anchor);
+        if (resolved) updateScene(activeSceneId, resolved, { coalesce: true });
+    };
+
     const setTitle = (title: string) => activeSceneId && updateScene(activeSceneId, { title });
-    const setStart = (start: number) => activeSceneId && updateScene(activeSceneId, { start });
-    const setDuration = (duration: number) =>
-        activeSceneId && updateScene(activeSceneId, { duration });
+    const setStart = (start: number) => place({ start });
+    // The start stays put; the end stops at the next clip or the film's end.
+    const setDuration = (duration: number) => place({ duration }, "start");
+    // Same start on the other track if it's free there, else the nearest free
+    // slot that fits; no slot — the scene stays where it is.
+    const setTrack = (track: TimelineTrack) => track !== scene?.track && place({ track });
     const setCoverRef = (coverRef: string) =>
         activeSceneId && updateScene(activeSceneId, { coverRef });
-
-    // Switching track snaps this scene's start to align with whatever scene is
-    // currently last on the target track; if the target track is empty, start
-    // is left untouched.
-    const setTrack = (track: 1 | 2) => {
-        if (!activeSceneId || !scene || track === scene.track) return;
-        const start = startOnTrack(scenes, activeSceneId, track);
-        updateScene(activeSceneId, start === undefined ? { track } : { track, start });
-    };
 
     const uploadCover = (file: File) => {
         putBlob(file).then(setCoverRef).catch(console.error);
