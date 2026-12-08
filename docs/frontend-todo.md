@@ -45,19 +45,6 @@ headless-хуках и чистых функциях, компоненты — �
 - **Длительность фильма хранится в localStorage** (`PlayerContext`). Станет полем будущего
   Project; до тех пор не переносить в `users.timeline_duration_seconds` (см. `backend-todo.md`).
 
-## Модалки и формы
-
-- **`ui/Modals/Modals.tsx` держит семь компонентов в одном файле** (`Modals`, `SignupModal`,
-  `LoginModal`, `ProfileModal`, `PersonalDetailsTab`, `TeamTab`, `IntegrationsTab`) — нарушает
-  правило «один компонент — один файл» из `apps/web/AGENTS.md`. Логика уже в `Modals/hooks/`;
-  осталось разнести компоненты по подфичам (`Modals/Signup/`, `Modals/Login/`, `Modals/Profile/`
-  с вкладками внутри).
-
-- **Поле пароля в модалках входа/регистрации не стилизовано** — рендерится дефолтным браузерным
-  `<input>`. Причина: селекторы `.fld input[type="text"|"number"|"datetime-local"]` в
-  `styles/shared.module.css` (обычное состояние, `:focus`, `:disabled`, `.isInvalid`) не включают
-  `type="password"`, а `TextField` с `type="password"` его отдаёт.
-
 ## Параметры генеративных нод
 
 - **Ребро вниз по графу всегда получает первую сгенерированную картинку, даже если слайдер истории
