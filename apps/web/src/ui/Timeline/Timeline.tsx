@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import cn from "classnames";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import { usePlayerContext } from "@/store/hooks/usePlayerContext.ts";
@@ -10,6 +10,7 @@ import { DurationEditor } from "@/ui/Timeline/DurationEditor/DurationEditor.tsx"
 import { Popover } from "@/ui/components/Popover/Popover.tsx";
 import { useTimelineTransport } from "@/ui/Timeline/hooks/useTimelineTransport.ts";
 import { useTimelineMontage } from "@/ui/Timeline/hooks/useTimelineMontage.ts";
+import { useTimelineShortcuts } from "@/ui/Timeline/hooks/useTimelineShortcuts.ts";
 import styles from "@/ui/Timeline/Timeline.module.css";
 
 export function Timeline() {
@@ -23,6 +24,8 @@ export function Timeline() {
         setShowMiniMap,
         showWorldMap,
         setShowWorldMap,
+        undoTimeline,
+        redoTimeline,
     } = useGraphContext();
 
     const {
@@ -52,6 +55,9 @@ export function Timeline() {
     const [activeTab, setActiveTab] = useState<"scenes" | "synapses" | "settings">("scenes");
 
     const { jumpScene, maxTime } = useTimelineTransport();
+    // Focus anywhere inside the timeline routes Ctrl+Z to its own history.
+    const rootRef = useRef<HTMLDivElement>(null);
+    useTimelineShortcuts(rootRef);
     const { isAutoMontage, toggleAutoMontage, isCameraActive, toggleCamera } =
         useTimelineMontage(scenes);
 
@@ -78,7 +84,11 @@ export function Timeline() {
     }
 
     return (
-        <div className={styles.timelineContainer}>
+        <div
+            className={styles.timelineContainer}
+            ref={rootRef}
+            tabIndex={-1}
+            data-undo-scope="timeline">
             <div className={styles.header}>
                 <div className={styles.headerLeft}>
                     <i className="ti ti-timeline" />
@@ -182,6 +192,21 @@ export function Timeline() {
                         onClick={() => jumpScene(true)}
                         title="Следующая сцена">
                         <i className="ti ti-player-skip-forward" />
+                    </button>
+                </div>
+
+                <div className={styles.btnGroup}>
+                    <button
+                        className={styles.tbBtn}
+                        onClick={undoTimeline}
+                        title="Отменить изменение таймлайна (Ctrl+Z)">
+                        <i className="ti ti-arrow-back-up" />
+                    </button>
+                    <button
+                        className={styles.tbBtn}
+                        onClick={redoTimeline}
+                        title="Повторить изменение таймлайна (Ctrl+Shift+Z)">
+                        <i className="ti ti-arrow-forward-up" />
                     </button>
                 </div>
 
