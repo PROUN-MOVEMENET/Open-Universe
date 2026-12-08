@@ -3,10 +3,12 @@ import { createPortal } from "react-dom";
 import cn from "classnames";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { TimelineScene } from "@/types.ts";
+import type { TimelineTrack } from "@hayverse/shared";
 import { useResolvedMediaUrls } from "@/core/mediaRef.ts";
 import { ConfirmDialog } from "@/ui/components/ConfirmDialog/ConfirmDialog.tsx";
 import { findSceneAtTime } from "@/core/timeline.ts";
 import { computeRulerTicks, formatTime, getScenePosition } from "@/ui/Timeline/timelineUtils.ts";
+import { useSceneDrag } from "@/ui/Timeline/hooks/useSceneDrag.ts";
 import styles from "@/ui/Timeline/Timeline.module.css";
 
 interface SceneTrackViewProps {
@@ -39,6 +41,9 @@ export function SceneTrackView({
     const isDragging = useRef<boolean>(false);
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
     const pendingDeleteScene = scenes.find((s) => s.id === pendingDeleteId);
+    const canDrag = !collapseEmptySpace;
+    const { displayScenes, draggingSceneId, startDrag, consumeDragClick, registerTrackRow } =
+        useSceneDrag(scenes, canDrag);
 
     const resolvedCovers = useResolvedMediaUrls(scenes.map((s) => s.coverRef ?? ""));
     const coverBySceneId = useMemo(
@@ -97,59 +102,79 @@ export function SceneTrackView({
             </div>
         ));
 
-    const renderTrack = (trackScenes: TimelineScene[]) => (
-        <div className={styles.trackRow}>
-            {trackScenes.map((scene) => (
-                <div
-                    key={scene.id}
-                    className={cn(
-                        styles.sceneCard,
-                        isSceneActive(scene) && styles.sceneCardActive,
-                        scene.id === activeSceneId && styles.sceneCardSelected,
-                    )}
-                    style={{
-                        ...getScenePosition(scene, {
-                            collapseEmptySpace,
-                            totalDuration,
-                            totalPackedDuration,
-                            packedStarts,
-                        }),
-                        backgroundImage: coverBySceneId.get(scene.id)
-                            ? `url(${coverBySceneId.get(scene.id)})`
-                            : undefined,
-                    }}
-                    tabIndex={0}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onClick={() => handleSceneTabClick(scene.id, scene.start)}
-                    onKeyDown={(e) => {
-                        // The only way to delete a scene now — output_scene
-                        // itself is no longer deletable/duplicable directly
-                        // on the canvas (see NodeCard.tsx/NodeEditor.tsx).
-                        // Confirmed via the dialog below, not immediate —
-                        // there's no undo for a scene delete (it fires a
-                        // real backend remove).
-                        if (e.key !== "Delete") return;
-                        e.preventDefault();
-                        setPendingDeleteId(scene.id);
-                    }}>
-                    <div className={styles.cardOverlay}>
-                        <span className={styles.sceneNum}>Scene {scene.num}</span>
-                        <span className={styles.sceneTitle}>{scene.title}</span>
-                    </div>
-                    <button
+    const renderTrack = (track: TimelineTrack) => (
+        <div className={styles.trackRow} ref={registerTrackRow(track)}>
+            {displayScenes
+                .filter((s) => s.track === track)
+                .map((scene) => (
+                    <div
+                        key={scene.id}
                         className={cn(
-                            styles.camBtn,
-                            isCameraActive(scene.id) && styles.camBtnActive,
+                            styles.sceneCard,
+                            canDrag && styles.sceneCardDraggable,
+                            scene.id === draggingSceneId && styles.sceneCardDragging,
+                            isSceneActive(scene) && styles.sceneCardActive,
+                            scene.id === activeSceneId && styles.sceneCardSelected,
                         )}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleCamera(scene.id);
+                        style={{
+                            ...getScenePosition(scene, {
+                                collapseEmptySpace,
+                                totalDuration,
+                                totalPackedDuration,
+                                packedStarts,
+                            }),
+                            backgroundImage: coverBySceneId.get(scene.id)
+                                ? `url(${coverBySceneId.get(scene.id)})`
+                                : undefined,
                         }}
-                        title="Активировать камеру для рендера">
-                        <i className="ti ti-video" />
-                    </button>
-                </div>
-            ))}
+                        tabIndex={0}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => startDrag(e, scene, "move")}
+                        onClick={() => {
+                            if (consumeDragClick()) return;
+                            handleSceneTabClick(scene.id, scene.start);
+                        }}
+                        onKeyDown={(e) => {
+                            // The only way to delete a scene now — output_scene
+                            // itself is no longer deletable/duplicable directly
+                            // on the canvas (see NodeCard.tsx/NodeEditor.tsx).
+                            // Confirmed via the dialog below, not immediate —
+                            // there's no undo for a scene delete (it fires a
+                            // real backend remove).
+                            if (e.key !== "Delete") return;
+                            e.preventDefault();
+                            setPendingDeleteId(scene.id);
+                        }}>
+                        {canDrag && (
+                            <>
+                                <div
+                                    className={cn(styles.resizeHandle, styles.resizeHandleStart)}
+                                    onPointerDown={(e) => startDrag(e, scene, "start")}
+                                />
+                                <div
+                                    className={cn(styles.resizeHandle, styles.resizeHandleEnd)}
+                                    onPointerDown={(e) => startDrag(e, scene, "end")}
+                                />
+                            </>
+                        )}
+                        <div className={styles.cardOverlay}>
+                            <span className={styles.sceneNum}>Scene {scene.num}</span>
+                            <span className={styles.sceneTitle}>{scene.title}</span>
+                        </div>
+                        <button
+                            className={cn(
+                                styles.camBtn,
+                                isCameraActive(scene.id) && styles.camBtnActive,
+                            )}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleCamera(scene.id);
+                            }}
+                            title="Активировать камеру для рендера">
+                            <i className="ti ti-video" />
+                        </button>
+                    </div>
+                ))}
         </div>
     );
 
@@ -158,8 +183,8 @@ export function SceneTrackView({
             <div className={styles.rulerContainer}>{renderRulerTicks()}</div>
 
             <div className={styles.tracksWrapper}>
-                {renderTrack(scenes.filter((s) => s.track === 1))}
-                {renderTrack(scenes.filter((s) => s.track === 2))}
+                {renderTrack(1)}
+                {renderTrack(2)}
             </div>
 
             <div className={styles.playhead} style={{ left: `${scrubberPercent}%` }}>

@@ -7,6 +7,7 @@ import { useNarrativeContext } from "@/store/hooks/useNarrativeContext.ts";
 import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 import type { useOutputSceneGeneration } from "@/ui/NodeCard/hooks/useOutputSceneGeneration.ts";
 import { useSceneTimelineFields } from "@/ui/NodeCard/hooks/useSceneTimelineFields.ts";
+import { MIN_CLIP_DURATION } from "@/core/timeline.ts";
 import { SelectField } from "@/ui/components/SelectField/SelectField.tsx";
 import { TextField } from "@/ui/components/TextField/TextField.tsx";
 import { NumberField } from "@/ui/components/NumberField/NumberField.tsx";
@@ -196,7 +197,7 @@ export function OutputParams({
                         <NumberField
                             label="Длительность (сек)"
                             value={scene?.duration ?? 1}
-                            min={1}
+                            min={MIN_CLIP_DURATION}
                             onChange={setDuration}
                         />
                     )}

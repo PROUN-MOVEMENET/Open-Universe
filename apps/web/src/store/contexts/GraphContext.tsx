@@ -34,7 +34,7 @@ import { hayverseApiClient } from "@/core/api/hayverse/client.ts";
 import { useGraphExecution } from "@/store/hooks/useGraphExecution.ts";
 import { useGraphHistory } from "@/store/hooks/useGraphHistory.ts";
 import { GraphContext } from "@/store/hooks/useGraphContext.ts";
-import { useSceneMetas } from "@/store/hooks/useSceneMetas.ts";
+import { useSceneMetas, type UpdateSceneOptions } from "@/store/hooks/useSceneMetas.ts";
 import {
     deriveTimelineScenes,
     loadSceneRow,
@@ -387,9 +387,12 @@ export interface GraphCtx {
 
     // Every scene's title/cover/timeline placement, sorted by start — read
     // from the scene rows, not the graphs. `updateScene` edits any scene,
-    // open in the editor or not.
+    // open in the editor or not, and is undoable through the timeline's own
+    // history (`undoTimeline`/`redoTimeline`) — not the canvas `undo`/`redo`.
     scenes: TimelineScene[];
-    updateScene: (sceneId: string, patch: Partial<SceneMeta>) => void;
+    updateScene: (sceneId: string, patch: Partial<SceneMeta>, opts?: UpdateSceneOptions) => void;
+    undoTimeline: () => void;
+    redoTimeline: () => void;
     createScene: () => void;
 
     showMontageMonitor: boolean;
@@ -422,10 +425,15 @@ export function GraphProvider({
         seed?.activeSceneId ?? null,
     );
     const [sceneGraphs, setSceneGraphs] = useState<SceneGraphs>(seed?.sceneGraphs ?? {});
-    const { sceneMetas, setSceneMetas, updateScene, putSceneMeta, removeSceneMeta } = useSceneMetas(
-        seed?.sceneMetas ?? {},
-        showToast,
-    );
+    const {
+        sceneMetas,
+        setSceneMetas,
+        updateScene,
+        undo: undoTimeline,
+        redo: redoTimeline,
+        putSceneMeta,
+        removeSceneMeta,
+    } = useSceneMetas(seed?.sceneMetas ?? {}, showToast);
     const [nodes, setNodes] = useState<Node<NodeParams>[]>(seed?.nodes ?? []);
     const [edges, setEdges] = useState<Edge[]>(seed?.edges ?? []);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -1088,6 +1096,8 @@ export function GraphProvider({
         setActiveSceneId,
         scenes,
         updateScene,
+        undoTimeline,
+        redoTimeline,
         createScene,
         showMontageMonitor,
         setShowMontageMonitor,

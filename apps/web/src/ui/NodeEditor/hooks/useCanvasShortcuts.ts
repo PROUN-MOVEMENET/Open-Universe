@@ -3,7 +3,8 @@ import { useGraphContext } from "@/store/hooks/useGraphContext.ts";
 
 // Ctrl/Cmd+C / V (copy-paste = duplicate the selected node), Ctrl/Cmd+Z
 // (undo) and Ctrl/Cmd+Shift+Z (redo) on the canvas — ignored while typing in
-// a form field.
+// a form field, and while focus is in the timeline, which has its own history
+// (useTimelineShortcuts, `data-undo-scope="timeline"`).
 export function useCanvasShortcuts() {
     const { nodes, selectedNodeId, duplicateNode, undo, redo } = useGraphContext();
     const copiedIdRef = useRef<string | null>(null);
@@ -11,8 +12,10 @@ export function useCanvasShortcuts() {
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
             if (!(e.ctrlKey || e.metaKey)) return;
-            const tag = (document.activeElement as HTMLElement | null)?.tagName;
+            const active = document.activeElement as HTMLElement | null;
+            const tag = active?.tagName;
             if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+            if (active?.closest('[data-undo-scope="timeline"]')) return;
 
             if (e.key === "c" || e.key === "C") {
                 // output_scene is a singleton per scene, auto-created by the
